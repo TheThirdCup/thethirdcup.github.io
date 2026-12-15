@@ -154,8 +154,14 @@ a { color: var(--coffee); }
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: 20px;
-  padding: 1.25rem;
+  padding: 0.75rem;
   box-shadow: var(--shadow);
+}
+.hero-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
 }
 
 /* Sections */

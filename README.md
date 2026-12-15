@@ -16,7 +16,9 @@ A small, static, single-page website. It is built with plain HTML, CSS, and Java
 ├── js/
 │   └── main.js         # Small progressive enhancements (safe to disable)
 ├── assets/
-│   └── favicon.svg     # Site icon
+│   ├── logo.jpg             # Official logo, hero visual
+│   ├── favicon.png          # Browser favicon
+│   └── apple-touch-icon.png # iOS home-screen icon
 └── README.md
 ```
 
