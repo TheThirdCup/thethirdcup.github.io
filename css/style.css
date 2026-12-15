@@ -254,6 +254,33 @@ a { color: var(--coffee); }
   font-size: 0.96rem;
 }
 
+/* Story Seeds submission entry */
+.story-seeds {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--caramel);
+  border-radius: var(--radius);
+  padding: 1.6rem 1.8rem;
+  margin: 1.75rem 0 1.5rem;
+  box-shadow: var(--shadow);
+}
+.story-seeds h3 {
+  margin: 0 0 0.85rem;
+  font-size: 1.4rem;
+  color: var(--coffee-deep);
+}
+.story-seeds .sprout { font-size: 0.9em; }
+.story-seeds p { margin-bottom: 0.85rem; }
+.story-seeds .btn { margin: 0.4rem 0 1.1rem; }
+.story-seeds-note {
+  background: var(--cream-deep);
+  border-radius: 8px;
+  padding: 0.9rem 1.1rem;
+  font-size: 0.92rem;
+  color: var(--text-soft);
+}
+.story-seeds-note-link { font-size: 0.96rem; }
+
 /* Footer */
 .site-footer {
   background: var(--coffee-deep);
