@@ -13,7 +13,7 @@
   // Highlight the nav item matching the section currently in view.
   if (!('IntersectionObserver' in window)) return;
 
-  var links = Array.prototype.slice.call(document.querySelectorAll('.site-nav a'));
+  var links = Array.prototype.slice.call(document.querySelectorAll('.site-nav a[href^="#"]'));
   var sections = links
     .map(function (link) { return document.querySelector(link.getAttribute('href')); })
     .filter(Boolean);
