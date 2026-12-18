@@ -412,17 +412,17 @@ a { color: var(--coffee); }
 .own-book-info p { margin: 0 0 1.2rem; color: var(--text-soft); }
 .edition-links { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 
-/* Support */
-.support-inner { text-align: center; }
-.support-inner a { display: inline-block; }
-.support-inner img {
+/* Support banner — lives at the bottom of the footer */
+.footer-support { margin-bottom: 2.4rem; }
+.footer-support a { display: inline-block; }
+.footer-support img {
   display: block;
   width: 100%;
   max-width: 900px;
   height: auto;
   margin-inline: auto;
   border-radius: 12px;
-  box-shadow: var(--shadow);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
 }
 .sr-only {
   position: absolute;
@@ -555,11 +555,11 @@ a { color: var(--coffee); }
 }
 
 /* Ko-fi banner: warm glow, very slight zoom */
-.support-inner a img { transition: transform 0.35s ease, box-shadow 0.35s ease; }
-.has-motion .support-inner a:hover img,
-.has-motion .support-inner a:focus-visible img {
+.footer-support a img { transition: transform 0.35s ease, box-shadow 0.35s ease; }
+.has-motion .footer-support a:hover img,
+.has-motion .footer-support a:focus-visible img {
   transform: scale(1.012);
-  box-shadow: 0 14px 34px rgba(107, 75, 50, 0.2), 0 0 0 3px rgba(200, 168, 124, 0.5);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.3), 0 0 0 3px rgba(200, 168, 124, 0.65);
 }
 
 /* Responsive */

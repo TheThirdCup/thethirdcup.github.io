@@ -51,7 +51,7 @@
     { selector: '#community .wrap > h2, #community .wrap > p, #community .link-card', stagger: 100 },
     { selector: '#join .wrap.narrow > *', stagger: 90 },
     { selector: '#bookshelf .wrap > h2, #bookshelf .wrap > p, #bookshelf .shelf-label, #bookshelf .book, #bookshelf .own-book', stagger: 90 },
-    { selector: '#support .support-inner a', stagger: 0 },
+    { selector: '.footer-support a', stagger: 0 },
     { selector: '#contribute .wrap > h2, #contribute .wrap > p, #contribute .contribute-list, #contribute .story-seeds, #contribute .wrap > .btn', stagger: 90 }
   ];
 
