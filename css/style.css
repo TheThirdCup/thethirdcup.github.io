@@ -40,7 +40,13 @@ a { color: var(--coffee); }
   margin-inline: auto;
 }
 
-.wrap.narrow { max-width: 760px; }
+/* Narrow sections keep a 760px measure for readable lines, but start at the
+   same left edge as the full-width sections instead of being centred. */
+.wrap.narrow {
+  max-width: 760px;
+  margin-left: max(1.25rem, calc((100% - var(--maxw)) / 2));
+  margin-right: auto;
+}
 
 .skip-link {
   position: absolute;
