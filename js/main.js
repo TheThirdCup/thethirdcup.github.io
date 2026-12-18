@@ -33,11 +33,12 @@
     var cover = document.createElement('span');
     cover.className = 'story-cover';
     var img = document.createElement('img');
-    img.src = story.image;
+    img.src = story.image || 'assets/hero-cafe.webp';
+    img.onerror = () => { img.onerror = null; img.src = 'assets/hero-cafe.webp'; };
     img.alt = story.imageAlt || story.title;
     img.width = 1200;
     img.height = 630;
-    img.loading = 'lazy';
+    img.loading = large ? 'eager' : 'lazy';
     cover.appendChild(img);
 
     var body = document.createElement('span');
@@ -50,22 +51,248 @@
     excerpt.textContent = story.excerpt;
     var meta = document.createElement('span');
     meta.className = 'story-meta';
-    meta.textContent = story.author + ' · ' + fmtDate(story.date);
+    meta.textContent = fmtDate(story.date) + (story.minutes ? '  ·  ' + story.minutes + ' min read' : '');
+    if (large) {
+      var pick = document.createElement('span');
+      pick.className = 'kicker'; pick.textContent = story.featured ? 'The barista’s pick' : 'From the café'; body.appendChild(pick);
+    }
     body.appendChild(title);
     body.appendChild(excerpt);
     body.appendChild(meta);
 
     card.appendChild(cover);
     card.appendChild(body);
-    return card;
+    var article = document.createElement('article');
+    var author = document.createElement('a');
+    author.className = 'byline'; author.href = 'https://dev.to/' + (story.profile || 'thethirdcup');
+    author.textContent = story.author + ' ↗';
+    article.append(card, author);
+    return article;
   }
 
-  stories.forEach(function (story) {
-    var host = story.featured ? featuredHost : secondaryHost;
-    if (host) host.appendChild(makeCard(story, !!story.featured));
+  stories.filter(s => !s.featured).forEach(s => secondaryHost.appendChild(makeCard(s, false)));
+  const catalog = window.CAFE_POSTS?.length ? window.CAFE_POSTS : stories;
+  const itemsByUrl = new Map(stories.map(s => [s.url, s]));
+  let slides = catalog.map(s => ({ ...s, ...itemsByUrl.get(s.url) }));
+  const get = id => document.getElementById(id);
+  const controls = get('reader-controls');
+  const playback = get('playback');
+  const archive = get('archive');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let index = 0, interacted = false;
+  let stopped = reduced.matches, hovering = false, inView = false, timer;
+  function schedule() {
+    clearTimeout(timer);
+    const running = !stopped && !hovering && inView && !document.hidden && !archive.open && slides.length > 1;
+    controls.classList.toggle('running', running);
+    playback.textContent = stopped ? '▶' : 'Ⅱ';
+    playback.setAttribute('aria-label', stopped ? 'Play stories' : 'Pause rotation');
+    playback.title = playback.getAttribute('aria-label');
+    featuredHost.setAttribute('aria-live', stopped ? 'polite' : 'off');
+    if (running) timer = setTimeout(() => render(index + 1), 8000);
+  }
+  function render(n) {
+    if (!slides.length) return;
+    index = (n + slides.length) % slides.length;
+    const card = makeCard(slides[index], true);
+    card.querySelector('img').loading = 'eager';
+    featuredHost.replaceChildren(card);
+    get('position').textContent = String(index+1).padStart(2,'0') + ' / ' + slides.length;
+    controls.hidden = false;
+    controls.classList.remove('running');
+    void controls.offsetWidth;
+    schedule();
+  }
+  function move(step) { interacted = true; stopped = true; render(index + step); }
+  get('previous').onclick = () => move(-1);
+  get('next').onclick = () => move(1);
+  playback.onclick = () => { interacted = true; stopped = !stopped; schedule(); };
+  featuredHost.onmouseenter = () => { hovering = true; schedule(); };
+  featuredHost.onmouseleave = () => { hovering = false; schedule(); };
+  featuredHost.addEventListener('focusin', () => { stopped = true; schedule(); });
+  controls.parentNode.addEventListener('keydown', e => {
+    if (!['ArrowLeft','ArrowRight'].includes(e.key)) return;
+    e.preventDefault(); const right = e.key === 'ArrowRight';
+    move(right ? 1 : -1); get(right ? 'next' : 'previous').focus();
   });
+  let touch, suppressClickUntil = 0;
+  featuredHost.addEventListener('touchstart', e => { touch = e.touches.length === 1 ? e.touches[0] : null; }, {passive:true});
+  featuredHost.addEventListener('touchend', e => {
+    if (!touch) return;
+    const dx = e.changedTouches[0].clientX - touch.clientX;
+    const dy = e.changedTouches[0].clientY - touch.clientY;
+    touch = null;
+    if (Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)*1.5) { suppressClickUntil=Date.now()+350; move(dx<0?1:-1); }
+  });
+  featuredHost.addEventListener('click', e => { if(Date.now()<suppressClickUntil) e.preventDefault(); },true);
+  reduced.addEventListener('change', () => { if (reduced.matches) stopped=true; schedule(); });
+  document.addEventListener('visibilitychange', schedule);
+  render(index);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;schedule();},{threshold:.25}).observe(featuredHost);
+  } else { inView=true; schedule(); }
+
+  const filter=get('filter');
+  function search(){
+    const q=filter.value.toLowerCase().trim();
+    const found=slides.filter(s=>[s.title,s.author,s.profile].join(' ').toLowerCase().includes(q));
+    get('matches').textContent=found.length+' of '+slides.length+' stories';
+    get('results').replaceChildren(...found.map(s=>{
+      const link=document.createElement('a');
+      link.href=s.url; link.target='_blank'; link.rel='noopener noreferrer';link.textContent=s.title;
+      const info=document.createElement('small'); info.textContent=s.author+' · '+fmtDate(s.date)+' · '+s.minutes+' min read';
+      link.append(info);return link;
+    }));
+  }
+  get('archive-open').textContent='Browse all '+slides.length+' stories';
+  get('archive-open').onclick=()=>{filter.value='';search();archive.showModal();schedule();};
+  archive.onclose=schedule; filter.oninput=search;
+
+  // Count distinct contributors, not members or comments. Newest byline wins.
+  function showWriters(posts) {
+    const writers = new Map();
+    for (const post of posts) {
+      if (!post.profile) continue;
+      const key = post.profile.toLowerCase();
+      if (!writers.has(key)) writers.set(key, post);
+    }
+    const list = get('writers');
+    const links = new Map([...list.children].map(li => [li.dataset.profile, li]));
+    let i = 0;
+    for (const [key, writer] of writers) {
+      const li = links.get(key) || document.createElement('li');
+      if (!links.has(key)) {
+        li.dataset.profile = key;
+        const link = document.createElement('a');
+        link.href = 'https://dev.to/' + writer.profile;
+        link.target = '_blank'; link.rel = 'noopener noreferrer';
+        link.dataset.umamiEvent = 'writer_profile';
+        const portrait = document.createElement('span');
+        portrait.setAttribute('aria-hidden', 'true');
+        portrait.className = 'portrait';
+        portrait.textContent = Array.from(key)[0].toUpperCase();
+        link.append(portrait, document.createElement('span'));
+        li.append(link);
+      }
+      const link = li.firstElementChild;
+      link.lastElementChild.textContent = writer.author;
+      link.title = writer.author + ' · @' + writer.profile;
+      const portrait = link.firstElementChild;
+      const previous = portrait.querySelector('img');
+      if (previous?.src !== writer.avatar) {
+        previous?.remove();
+        if (writer.avatar) {
+          const img = new Image(64,64);
+          img.alt = ''; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
+          img.onerror = () => img.remove(); img.src = writer.avatar;
+          portrait.append(img);
+        }
+      }
+      if (list.children[i] !== li) list.insertBefore(li,list.children[i] || null);
+      i++;
+    }
+    for (const [key,li] of links) if (!writers.has(key)) li.remove();
+    get('story-count').textContent = posts.length + (posts.length === 1 ? ' story.' : ' stories.');
+    get('voice-count').textContent = writers.size + (writers.size === 1 ? ' voice.' : ' voices.');
+    get('voices').hidden = !writers.size;
+  }
+  showWriters(slides);
+
+  // The bundled catalogue paints immediately. Replace it only after a complete
+  // public DEV response; no author credentials, no partial page overwrites.
+  const refreshMs = 5 * 60 * 1000;
+  let loading = false, refreshed = 0, firstFetch = true;
+  async function refreshStories() {
+    if (loading || document.hidden || Date.now() - refreshed < refreshMs) return;
+    loading = true;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
+    try {
+      const articles = new Map();
+      for (let page = 1; ; page++) {
+        const response = await fetch(`https://dev.to/api/organizations/thethirdcup/articles?per_page=100&page=${page}`, {
+          credentials: 'omit', referrerPolicy: 'no-referrer', signal: controller.signal
+        });
+        if (!response.ok) throw Error('DEV unavailable');
+        const batch = await response.json();
+        if (!Array.isArray(batch)) throw Error('Unexpected data');
+        const before = articles.size;
+        for (const a of batch) {
+          if (!a.id || !a.title || a.organization?.username !== 'thethirdcup' ||
+              !a.url?.startsWith('https://dev.to/thethirdcup/') || !a.user?.username ||
+              !Number.isFinite(Date.parse(a.published_at))) throw Error('Invalid article');
+          const pick = itemsByUrl.get(a.url);
+          articles.set(a.id, {
+            id:a.id, title:a.title, url:a.url, author:a.user.name || a.user.username,
+            profile:encodeURIComponent(a.user.username), date:a.published_at.slice(0,10),
+            avatar:a.user.profile_image_90?.startsWith('https://media2.dev.to/') ? a.user.profile_image_90 : undefined,
+            published:Date.parse(a.published_at), minutes:a.reading_time_minutes,
+            excerpt:pick?.excerpt || String(a.description || '').trim(),
+            image:a.cover_image?.startsWith('https://media2.dev.to/') ? a.cover_image : '',
+            event:pick?.event || 'story_carousel', featured:pick?.featured
+          });
+        }
+        if (batch.length < 100) break;
+        if (articles.size === before) throw Error('Repeated page');
+      }
+      if (!articles.size) throw Error('Empty response');
+      const current = slides[index];
+      const next = [...articles.values()].sort((a,b) => b.published-a.published || b.id-a.id);
+      const retained = next.findIndex(s => s.id === current?.id);
+      const keep = retained >= 0 && (!firstFetch || interacted || hovering || archive.open || featuredHost.contains(document.activeElement));
+      slides = next;
+      showWriters(slides);
+      if (keep) {
+        index = retained;
+        get('position').textContent = String(index+1).padStart(2,'0')+' / '+slides.length;
+      } else render(0);
+      get('archive-open').textContent = 'Browse all '+slides.length+' stories';
+      if (archive.open) search();
+      firstFetch = false;
+      controls.dataset.source = 'dev';
+    } catch {
+      controls.dataset.source = firstFetch ? 'snapshot' : 'last-good';
+    } finally {
+      clearTimeout(timeout); loading = false; refreshed = Date.now();
+    }
+  }
+  refreshStories();
+  setInterval(refreshStories, refreshMs + 20000);
+  document.addEventListener('visibilitychange', refreshStories);
+  window.addEventListener('online', () => { refreshed = 0; refreshStories(); });
+  const shelf=document.querySelector('.bookshelf-scroll');
+  const shelfControls=document.querySelector('.shelf-controls');
+  function alignShelf(){
+    shelfControls.hidden=shelf.scrollWidth<=shelf.clientWidth;
+    shelfControls.firstElementChild.disabled=shelf.scrollLeft<1;
+    shelfControls.lastElementChild.disabled=shelf.scrollLeft+shelf.clientWidth>=shelf.scrollWidth-1;
+  }
+  shelfControls.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>shelf.scrollBy({left:(i?1:-1)*shelf.clientWidth*.8,behavior:reduced.matches?'instant':'smooth'}));
+  shelf.onscroll=alignShelf;window.addEventListener('resize',alignShelf);alignShelf();
 
   var motion = document.documentElement.classList.contains('has-motion');
+
+  const menu = document.querySelector('.menu');
+  const nav = document.querySelector('.site-nav');
+  menu.hidden = false;
+  function openMenu(open) {
+    menu.setAttribute('aria-expanded', String(open));
+    nav.classList.toggle('open', open);
+  }
+  menu.onclick = () => openMenu(!nav.classList.contains('open'));
+  document.addEventListener('click', e => { if (!menu.contains(e.target)) openMenu(false); });
+  document.addEventListener('keydown', e => {
+    if(e.key === 'Escape' && nav.classList.contains('open')) {openMenu(false);menu.focus();}
+  });
+  document.addEventListener('focusin', e => {if (!e.target.closest('.site-header')) openMenu(false);});
+  const demo = document.querySelector('.demo');
+  demo.hidden = false;
+  const modes = demo.querySelectorAll('button');
+  const sample = demo.querySelectorAll('p span');
+  modes.forEach((btn,i) => btn.onclick = () => {
+    modes.forEach(b => b.setAttribute('aria-pressed',String(b === btn)));
+    sample[0].hidden = i === 2; sample[1].hidden = i === 0;
+  });
 
   // Reading progress line + scroll-based nav highlight.
   var bar = document.querySelector('.reading-progress-bar');
