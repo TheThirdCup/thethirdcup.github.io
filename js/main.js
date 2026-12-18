@@ -4,10 +4,65 @@
 (function () {
   'use strict';
 
-  // Mark external links so they can be styled/behaved on consistently.
   var externalLinks = document.querySelectorAll('a[target="_blank"]');
   externalLinks.forEach(function (link) {
     link.setAttribute('rel', 'noopener noreferrer');
+  });
+
+  // Render stories from the data file. Cards are optional enhancement — if
+  // this script or the data file is missing, the DEV link is still available.
+  var stories = window.TTC_STORIES || [];
+  var featuredHost = document.getElementById('stories-featured');
+  var secondaryHost = document.getElementById('stories-secondary');
+
+  function fmtDate(iso) {
+    var parts = String(iso).split('-');
+    if (parts.length !== 3) return iso;
+    var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return months[parseInt(parts[1], 10) - 1] + ' ' + parseInt(parts[2], 10) + ', ' + parts[0];
+  }
+
+  function makeCard(story, large) {
+    var card = document.createElement('a');
+    card.className = 'story-link' + (large ? ' story-card-featured' : '');
+    card.href = story.url;
+    card.target = '_blank';
+    card.rel = 'noopener noreferrer';
+    if (story.event) card.setAttribute('data-umami-event', story.event);
+
+    var cover = document.createElement('span');
+    cover.className = 'story-cover';
+    var img = document.createElement('img');
+    img.src = story.image;
+    img.alt = story.imageAlt || story.title;
+    img.width = 1200;
+    img.height = 630;
+    img.loading = 'lazy';
+    cover.appendChild(img);
+
+    var body = document.createElement('span');
+    body.className = 'story-body';
+    var title = document.createElement('span');
+    title.className = 'story-title';
+    title.textContent = story.title;
+    var excerpt = document.createElement('span');
+    excerpt.className = 'story-excerpt';
+    excerpt.textContent = story.excerpt;
+    var meta = document.createElement('span');
+    meta.className = 'story-meta';
+    meta.textContent = story.author + ' · ' + fmtDate(story.date);
+    body.appendChild(title);
+    body.appendChild(excerpt);
+    body.appendChild(meta);
+
+    card.appendChild(cover);
+    card.appendChild(body);
+    return card;
+  }
+
+  stories.forEach(function (story) {
+    var host = story.featured ? featuredHost : secondaryHost;
+    if (host) host.appendChild(makeCard(story, !!story.featured));
   });
 
   var motion = document.documentElement.classList.contains('has-motion');
@@ -43,16 +98,13 @@
 
   if (!motion) return;
 
-  // Scroll reveal: mark elements, then reveal once when they enter view.
   var groups = [
-    { selector: '#about .wrap.narrow > *', stagger: 90 },
-    { selector: '#stories .wrap.narrow > *', stagger: 90 },
-    { selector: '#projects .wrap > h2, #projects .wrap > p, #projects .card', stagger: 100 },
-    { selector: '#community .wrap > h2, #community .wrap > p, #community .link-card', stagger: 100 },
-    { selector: '#join .wrap.narrow > *', stagger: 90 },
+    { selector: '#stories .section-heading, #stories .story-card-featured, #stories .story-grid .story-link', stagger: 100 },
+    { selector: '#projects .project-visual, #projects .project-copy > *', stagger: 90 },
     { selector: '#bookshelf .wrap > h2, #bookshelf .wrap > p, #bookshelf .shelf-label, #bookshelf .book, #bookshelf .own-book', stagger: 90 },
-    { selector: '.footer-support a', stagger: 0 },
-    { selector: '#contribute .wrap > h2, #contribute .wrap > p, #contribute .contribute-list, #contribute .story-seeds, #contribute .wrap > .btn', stagger: 90 }
+    { selector: '.footer-support', stagger: 0 },
+    { selector: '#community .section-heading, #community .chair-card, #community .community-note', stagger: 90 },
+    { selector: '#about .about-inner', stagger: 90 }
   ];
 
   var items = [];
@@ -68,9 +120,7 @@
 
   if (!items.length) return;
 
-  var reveal = function (el) {
-    el.classList.add('is-visible');
-  };
+  function reveal(el) { el.classList.add('is-visible'); }
 
   if (typeof window.IntersectionObserver !== 'function') {
     items.forEach(reveal);
@@ -87,7 +137,6 @@
 
   items.forEach(function (item) { observer.observe(item); });
 
-  // Safety net: never leave content hidden if observation misfires.
   window.setTimeout(function () {
     items.forEach(function (item) {
       if (!item.classList.contains('is-visible')) reveal(item);

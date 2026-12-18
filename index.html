@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="The Third Cup is a community where stories, ideas, and code come together. A little coffee. A place for everyone.">
+  <meta name="description" content="The Third Cup is a community where stories, ideas, and code come together. Coffee, technology, and the stories in between.">
   <meta name="theme-color" content="#f6efe4">
-  <title>The Third Cup — Stories, ideas, and code come together</title>
+  <title>The Third Cup — Coffee, Technology, and the Stories In Between</title>
   <link rel="icon" type="image/png" sizes="128x128" href="assets/favicon.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="stylesheet" href="css/style.css">
@@ -32,109 +32,84 @@
         <span class="brand-name">The Third Cup</span>
       </a>
       <nav class="site-nav" aria-label="Main navigation">
-        <a href="#about" data-umami-event="nav_about">About</a>
         <a href="#stories" data-umami-event="nav_stories">Stories</a>
         <a href="#projects" data-umami-event="nav_projects">Projects</a>
-        <a href="#community" data-umami-event="nav_community">Community</a>
-        <a href="#contribute" data-umami-event="nav_contribute">Contribute</a>
         <a href="#bookshelf" data-umami-event="nav_bookshelf">Bookshelf</a>
-        <a href="https://github.com/orgs/TheThirdCup/discussions/3" target="_blank" rel="noopener noreferrer" data-umami-event="nav_join">Join Us</a>
+        <a href="#community" data-umami-event="nav_community">Community</a>
+        <a href="#about" data-umami-event="nav_about">About</a>
       </nav>
+      <a class="btn btn-primary nav-join" href="https://github.com/orgs/TheThirdCup/discussions/3" target="_blank" rel="noopener noreferrer" data-umami-event="nav_join">Join Us</a>
     </div>
   </header>
 
   <main id="main">
     <!-- Hero -->
     <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-scene" aria-hidden="true"></div>
       <div class="wrap hero-inner">
         <div class="hero-copy">
-          <h1 id="hero-title">The Third Cup <span class="cup" aria-hidden="true">☕</span></h1>
-          <p class="hero-lead">Stories, ideas, and code come together.</p>
-          <p class="hero-sub">A little coffee. A place for everyone.</p>
+          <p class="hero-eyebrow">The Third Cup ☕</p>
+          <h1 id="hero-title">Coffee, Technology, and the Stories In Between.</h1>
+          <p class="hero-sub">I've got coffee. Have you got a story?</p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#projects" data-umami-event="hero_explore_projects">Explore Our Projects</a>
-            <a class="btn btn-ghost" href="#community" data-umami-event="hero_join_conversation">Join the Conversation</a>
+            <a class="btn btn-primary" href="#stories" data-umami-event="hero_read_stories">Read the Stories</a>
+            <a class="btn btn-ghost" href="#community" data-umami-event="hero_join_conversation">Pull Up a Chair</a>
           </div>
         </div>
-        <div class="hero-art">
+        <div class="hero-art" aria-label="The Third Cup café">
           <span class="steam steam-1" aria-hidden="true"></span>
           <span class="steam steam-2" aria-hidden="true"></span>
           <span class="steam steam-3" aria-hidden="true"></span>
-          <img src="assets/logo.jpg" alt="The Third Cup logo: a warm cup of coffee marked with the number three, steam rising in golden swirls" width="760" height="760">
+          <span class="hero-logo" aria-hidden="true">
+            <img src="assets/logo.jpg" alt="" width="760" height="760">
+          </span>
         </div>
       </div>
     </section>
 
-    <!-- About -->
-    <section class="section" id="about" aria-labelledby="about-title">
-      <div class="wrap narrow">
-        <h2 id="about-title">About The Third Cup</h2>
-        <p>The Third Cup started on DEV as a place for stories, conversations, and people sharing a little piece of their world.</p>
-        <p>Now, we're bringing some of that spirit to GitHub. Stories can inspire ideas, ideas can turn into projects, and small tools can make everyday life a little easier.</p>
-        <p>It's a community built around curiosity, kindness, and the belief that not everything has to become a big project to be worth sharing.</p>
-      </div>
-    </section>
-
-    <!-- Stories -->
-    <section class="section section-tint" id="stories" aria-labelledby="stories-title">
-      <div class="wrap narrow">
-        <h2 id="stories-title">Stories</h2>
-        <p>Stories and articles are at the heart of The Third Cup. They are where conversations begin, where experiences are shared, and where new ideas quietly take root.</p>
-        <p>If you've ever wanted to read or share a small piece of someone's world, our home on DEV is the place to start.</p>
-        <a class="text-link" href="https://dev.to/thethirdcup" target="_blank" rel="noopener noreferrer" data-umami-event="stories_dev">Read stories on DEV <span aria-hidden="true">↗</span></a>
+    <!-- Fresh from the Café -->
+    <section class="section stories-section" id="stories" aria-labelledby="stories-title">
+      <div class="wrap">
+        <div class="section-heading">
+          <div>
+            <p class="kicker">Fresh from the Café</p>
+            <h2 id="stories-title">Stories, warm from the press</h2>
+          </div>
+          <a class="text-link" href="https://dev.to/thethirdcup" target="_blank" rel="noopener noreferrer" data-umami-event="stories_dev">View All Stories <span aria-hidden="true">↗</span></a>
+        </div>
+        <div id="stories-featured" class="story-featured"></div>
+        <div id="stories-secondary" class="story-grid"></div>
+        <noscript>
+          <p class="noscript-note">Stories are loaded from <a href="https://dev.to/thethirdcup" target="_blank" rel="noopener noreferrer">our DEV page</a>.</p>
+        </noscript>
       </div>
     </section>
 
     <!-- Projects -->
-    <section class="section" id="projects" aria-labelledby="projects-title">
-      <div class="wrap">
-        <h2 id="projects-title">Projects</h2>
-        <p class="section-intro">Small tools and practical projects inspired by real-world needs.</p>
-        <div class="card-grid">
-          <article class="card">
-            <span class="card-tag">First Project</span>
-            <h3>Local Translator</h3>
-            <p>A browser translation tool born from an everyday frustration.</p>
-            <a class="text-link" href="https://github.com/TheThirdCup/local-translator" target="_blank" rel="noopener noreferrer" data-umami-event="project_local_translator">View on GitHub <span aria-hidden="true">↗</span></a>
-          </article>
+    <section class="section project-section" id="projects" aria-labelledby="projects-title">
+      <div class="wrap project-inner">
+        <div class="project-visual">
+          <img src="assets/local-translator-screens.webp" width="1000" height="420" loading="lazy" alt="Local Translator translating a DEV Help page from English to Chinese while keeping the original layout intact">
         </div>
-      </div>
-    </section>
-
-    <!-- Community -->
-    <section class="section section-tint" id="community" aria-labelledby="community-title">
-      <div class="wrap">
-        <h2 id="community-title">Community</h2>
-        <p class="section-intro">Pull up a chair. There's room for everyone at the table.</p>
-        <div class="link-grid">
-          <a class="link-card" href="https://dev.to/thethirdcup" target="_blank" rel="noopener noreferrer" data-umami-event="community_dev">
-            <span class="link-card-title">DEV <span aria-hidden="true">↗</span></span>
-            <span class="link-card-desc">Stories, conversations, and the origins of The Third Cup.</span>
-          </a>
-          <a class="link-card" href="https://github.com/orgs/TheThirdCup/discussions" target="_blank" rel="noopener noreferrer" data-umami-event="community_discussions">
-            <span class="link-card-title">GitHub Discussions <span aria-hidden="true">↗</span></span>
-            <span class="link-card-desc">Ask a question, share an idea, or join a conversation.</span>
-          </a>
-          <a class="link-card" href="https://github.com/TheThirdCup" target="_blank" rel="noopener noreferrer" data-umami-event="community_github">
-            <span class="link-card-title">GitHub Organization <span aria-hidden="true">↗</span></span>
-            <span class="link-card-desc">Explore our repositories and open-source work.</span>
-          </a>
+        <div class="project-copy">
+          <p class="kicker">From the workshop</p>
+          <h2 id="projects-title">Local Translator</h2>
+          <p>A browser translation tool born from an everyday frustration. It translates the page you are reading, right where you are reading it.</p>
+          <ul class="feature-list">
+            <li><strong>Privacy-first</strong> — your API key stays in your browser.</li>
+            <li><strong>Layout-preserving</strong> — translates text nodes without rebuilding the page.</li>
+            <li><strong>Flexible</strong> — works with any OpenAI-compatible API endpoint.</li>
+          </ul>
+          <div class="project-actions">
+            <a class="btn btn-primary" href="https://github.com/TheThirdCup/local-translator" target="_blank" rel="noopener noreferrer" data-umami-event="project_local_translator">View on GitHub</a>
+            <a class="btn btn-ghost" href="https://dev.to/thethirdcup/i-just-wanted-a-browser-translator-that-felt-right-4dki" target="_blank" rel="noopener noreferrer" data-umami-event="project_explore">Explore Project</a>
+          </div>
         </div>
-      </div>
-    </section>
-
-    <!-- Become part of the community -->
-    <section class="section" id="join" aria-labelledby="join-title">
-      <div class="wrap narrow">
-        <h2 id="join-title">Become Part of The Third Cup ☕</h2>
-        <p>A café for curious minds, thoughtful stories, technology, and creative ideas.</p>
-        <p>Everyone is welcome to read, explore, and join the conversation. Want to become part of our community? Come say hello.</p>
-        <a class="btn btn-primary" href="https://github.com/orgs/TheThirdCup/discussions/3" target="_blank" rel="noopener noreferrer" data-umami-event="join_introduce">Introduce Yourself on GitHub</a>
       </div>
     </section>
 
     <!-- Bookshelf -->
-    <section class="section section-tint" id="bookshelf" aria-labelledby="bookshelf-title">
+    <section class="section section-tint bookshelf-section" id="bookshelf" aria-labelledby="bookshelf-title">
       <div class="wrap">
         <h2 id="bookshelf-title">The Barista's Bookshelf</h2>
         <p class="section-intro"><em>A few books that have stayed with me.</em></p>
@@ -204,34 +179,59 @@
       </div>
     </section>
 
-    <!-- Contribute -->
-    <section class="section" id="contribute" aria-labelledby="contribute-title">
-      <div class="wrap narrow">
-        <h2 id="contribute-title">Contribute</h2>
-        <p>You don't have to be an experienced developer to join us. There are many ways to take part:</p>
-        <ul class="contribute-list">
-          <li>Share real experiences and story ideas.</li>
-          <li>Suggest tools and products inspired by everyday needs.</li>
-          <li>Submit bug reports and feature requests.</li>
-          <li>Take part in our open-source projects.</li>
-          <li>Show something you've built, including personal projects and AI experiments.</li>
-        </ul>
-
-        <!-- Story Seeds submission entry -->
-        <div class="story-seeds">
-          <h3 id="story-seeds-title">Share Your Story <span class="sprout" aria-hidden="true">🌱</span></h3>
-          <p>Have an experience, a story idea, or just a thought that might lead somewhere?</p>
-          <p>Bring it to The Third Cup. It doesn't need to be polished or even complete. Sometimes, a small experience is all it takes to start a story.</p>
-          <a class="btn btn-primary" href="https://github.com/orgs/TheThirdCup/discussions/categories/story-seeds" target="_blank" rel="noopener noreferrer" data-umami-event="story_seeds_share">Share Your Story</a>
-          <p class="story-seeds-note">
-            Submissions live in our public GitHub Discussions, so please only share what you're comfortable having visible to others.
-            Sharing an experience doesn't give The Third Cup permission to publish, adapt, quote, or identify you — we'll ask first before using anything personal.
-            Not every idea becomes a story, and that's perfectly fine.
-          </p>
-          <a class="text-link story-seeds-note-link" href="https://github.com/orgs/TheThirdCup/discussions/2" target="_blank" rel="noopener noreferrer" data-umami-event="story_seeds_note">Read our story-sharing note →</a>
+    <!-- Pull Up a Chair (Community + Contribute merged) -->
+    <section class="section community-section" id="community" aria-labelledby="community-title">
+      <div class="wrap">
+        <div class="section-heading">
+          <div>
+            <p class="kicker">Community</p>
+            <h2 id="community-title">Pull Up a Chair</h2>
+          </div>
+          <p class="section-intro">There's always room for one more at the table.</p>
         </div>
+        <div class="chair-grid">
+          <a class="chair-card" href="https://github.com/orgs/TheThirdCup/discussions/categories/story-seeds" target="_blank" rel="noopener noreferrer" data-umami-event="story_seeds_share">
+            <span class="chair-icon" aria-hidden="true">✍</span>
+            <h3>Share a Story</h3>
+            <p>Work experiences, life stories, or an idea that isn't finished yet.</p>
+            <span class="chair-link">Bring it to Story Seeds ↗</span>
+          </a>
+          <a class="chair-card" href="https://github.com/orgs/TheThirdCup/discussions" target="_blank" rel="noopener noreferrer" data-umami-event="community_discussions">
+            <span class="chair-icon" aria-hidden="true">☕</span>
+            <h3>Join a Conversation</h3>
+            <p>Talk with people on DEV and GitHub Discussions.</p>
+            <span class="chair-link">Open Discussions ↗</span>
+          </a>
+          <a class="chair-card" href="https://github.com/TheThirdCup" target="_blank" rel="noopener noreferrer" data-umami-event="community_github">
+            <span class="chair-icon" aria-hidden="true">🛠</span>
+            <h3>Build Something</h3>
+            <p>Join an open-source project, or show a tool you made yourself.</p>
+            <span class="chair-link">Explore GitHub ↗</span>
+          </a>
+          <a class="chair-card" href="https://dev.to/thethirdcup" target="_blank" rel="noopener noreferrer" data-umami-event="community_dev">
+            <span class="chair-icon" aria-hidden="true">📖</span>
+            <h3>Just Hang Around</h3>
+            <p>Read a story, leave a comment, or just sit for a while.</p>
+            <span class="chair-link">Visit DEV ↗</span>
+          </a>
+        </div>
+        <div class="community-note">
+          <p>We're still shaping how story submissions will work — for now, Story Seeds on GitHub Discussions is the way in.</p>
+          <p>Discussions are public: please share only what you're comfortable having visible to others. Sharing an experience doesn't give The Third Cup permission to publish, adapt, quote, or identify you — we'll ask first before using anything personal. Not every idea becomes a story, and that's perfectly fine.</p>
+          <a class="text-link" href="https://github.com/orgs/TheThirdCup/discussions/2" target="_blank" rel="noopener noreferrer" data-umami-event="story_seeds_note">Read our story-sharing note →</a>
+        </div>
+      </div>
+    </section>
 
-        <a class="btn btn-ghost" href="#community" data-umami-event="contribute_join">Join the Conversation</a>
+    <!-- About -->
+    <section class="section about-section" id="about" aria-labelledby="about-title">
+      <div class="wrap about-inner">
+        <div class="about-mark" aria-hidden="true">☕</div>
+        <div class="about-copy">
+          <p class="kicker">About</p>
+          <h2 id="about-title">A café that turned out to be real.</h2>
+          <p>The Third Cup began as a fictional café in a series of developer stories. It grew into a real community connecting technology, AI, everyday experiences, and writing.</p>
+        </div>
       </div>
     </section>
   </main>
@@ -240,6 +240,7 @@
     <div class="wrap footer-inner">
       <div class="footer-support">
         <h2 id="support-title" class="sr-only">Support My Writing</h2>
+        <p class="support-prompt">Enjoyed your time here?</p>
         <a href="https://ko-fi.com/xulingfeng" target="_blank" rel="noopener noreferrer" data-umami-event="support_kofi">
           <img src="assets/support-my-writing.webp" width="1945" height="808" loading="lazy" alt="Support My Writing — if these stories resonated, buy me a coffee at ko-fi.com/xulingfeng. Every coffee helps me keep writing these AI stories.">
         </a>
@@ -255,6 +256,7 @@
     </div>
   </footer>
 
+  <script src="js/stories.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
