@@ -390,8 +390,10 @@ a { color: var(--coffee); }
 }
 .own-book-covers { display: flex; gap: 1rem; align-items: center; }
 .own-book-cover {
-  width: 132px;
-  height: auto;
+  width: auto;
+  height: 200px;
+  max-width: 100%;
+  object-fit: contain;
   border-radius: 3px 6px 6px 3px;
   box-shadow: 0 4px 10px rgba(78, 54, 37, 0.22);
 }
@@ -436,7 +438,7 @@ a { color: var(--coffee); }
   .hero-art { order: -1; max-width: 460px; }
   .section { padding: 3rem 0; }
   .own-book { gap: 1.25rem; padding: 1.25rem; }
-  .own-book-cover { width: 108px; }
+  .own-book-cover { height: 165px; }
   .edition-links .btn { flex: 1 1 auto; text-align: center; }
 }
 
