@@ -430,6 +430,132 @@ a { color: var(--coffee); }
   border: 0;
 }
 
+/* Motion — all effects are scoped to .has-motion (JS + IO + no reduced motion) */
+
+/* Reading progress line */
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 60;
+  opacity: 0;
+  pointer-events: none;
+}
+.has-motion .reading-progress { opacity: 1; }
+.reading-progress-bar {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, var(--caramel), var(--coffee));
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+/* Hero: warm light, gentle float, slow steam */
+.hero { position: relative; overflow: hidden; }
+.hero-inner { position: relative; z-index: 1; }
+.has-motion .hero::before {
+  content: "";
+  position: absolute;
+  inset: -20% -10%;
+  background: radial-gradient(ellipse at 70% 30%, rgba(200, 168, 124, 0.16), transparent 60%);
+  animation: warm-glow 14s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes warm-glow {
+  from { opacity: 0.45; transform: translate3d(0, 0, 0); }
+  to { opacity: 0.85; transform: translate3d(-2%, 1%, 0); }
+}
+.has-motion .hero-copy > * { animation: hero-rise 620ms ease-out both; }
+.has-motion .hero-copy > :nth-child(1) { animation-delay: 60ms; }
+.has-motion .hero-copy > :nth-child(2) { animation-delay: 160ms; }
+.has-motion .hero-copy > :nth-child(3) { animation-delay: 260ms; }
+.has-motion .hero-copy > :nth-child(4) { animation-delay: 360ms; }
+@keyframes hero-rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+.hero-art { position: relative; }
+.has-motion .hero-art img { animation: cup-float 7s ease-in-out infinite; }
+@keyframes cup-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+.steam { display: none; }
+.has-motion .steam {
+  display: block;
+  position: absolute;
+  top: 14%;
+  width: 2px;
+  height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(to top, rgba(200, 168, 124, 0), rgba(200, 168, 124, 0.5));
+  opacity: 0;
+  z-index: 2;
+  pointer-events: none;
+  animation: steam-rise 6s ease-in-out infinite;
+}
+.has-motion .steam-1 { left: 39%; animation-delay: 0s; }
+.has-motion .steam-2 { left: 50%; height: 48px; animation-delay: 2s; }
+.has-motion .steam-3 { left: 61%; animation-delay: 4s; }
+@keyframes steam-rise {
+  0% { opacity: 0; transform: translateY(8px) scaleX(1); }
+  25% { opacity: 0.55; }
+  70% { opacity: 0.25; }
+  100% { opacity: 0; transform: translateY(-26px) scaleX(1.6); }
+}
+
+/* Scroll reveal — JS adds .revealable; nothing is hidden without JS */
+.has-motion .revealable {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 620ms ease, transform 620ms cubic-bezier(0.22, 0.7, 0.3, 1);
+}
+.has-motion .revealable.is-visible { opacity: 1; transform: none; }
+.has-motion .revealable.reveal-book { transform: translateY(22px) rotate(-1.2deg); }
+.has-motion .revealable.reveal-book.is-visible { transform: none; }
+
+/* Unified, restrained micro-interactions */
+.card, .own-book {
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+.has-motion .card:hover,
+.has-motion .card:focus-within,
+.has-motion .own-book:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgba(107, 75, 50, 0.14);
+  border-color: var(--caramel);
+}
+.link-card { transition: border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease; }
+.has-motion .link-card:hover,
+.has-motion .link-card:focus-visible {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgba(107, 75, 50, 0.14);
+}
+.link-card-title span { display: inline-block; transition: transform 0.22s ease; }
+.has-motion .link-card:hover .link-card-title span { transform: translate(2px, -2px); }
+.btn { transition: background-color 0.22s ease, color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease; }
+.has-motion .btn:hover,
+.has-motion .btn:focus-visible { transform: translateY(-3px); box-shadow: 0 8px 18px rgba(107, 75, 50, 0.18); }
+
+/* Bookshelf: subtle arrival angle + 3D tilt on hover */
+.book-cover { transition: transform 0.24s ease, box-shadow 0.24s ease; }
+.has-motion .book:hover .book-cover,
+.has-motion .book:focus-visible .book-cover {
+  transform: perspective(600px) rotateX(-2deg) rotateY(3deg) translateY(-7px);
+  box-shadow: inset -4px 0 8px rgba(0, 0, 0, 0.08), 0 14px 22px rgba(78, 54, 37, 0.3);
+}
+
+/* Ko-fi banner: warm glow, very slight zoom */
+.support-inner a img { transition: transform 0.35s ease, box-shadow 0.35s ease; }
+.has-motion .support-inner a:hover img,
+.has-motion .support-inner a:focus-visible img {
+  transform: scale(1.012);
+  box-shadow: 0 14px 34px rgba(107, 75, 50, 0.2), 0 0 0 3px rgba(200, 168, 124, 0.5);
+}
+
 /* Responsive */
 @media (max-width: 760px) {
   .header-inner { flex-direction: column; align-items: flex-start; padding: 0.85rem 0; gap: 0.5rem; }
@@ -440,11 +566,21 @@ a { color: var(--coffee); }
   .own-book { gap: 1.25rem; padding: 1.25rem; }
   .own-book-cover { height: 165px; }
   .edition-links .btn { flex: 1 1 auto; text-align: center; }
+  .has-motion .steam-1 { left: 36%; }
+  .has-motion .steam-2 { left: 50%; }
+  .has-motion .steam-3 { left: 64%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  * { transition: none !important; }
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+  .has-motion .revealable { opacity: 1 !important; }
+  .has-motion .steam { display: none; }
+  .reading-progress-bar { transform: scaleX(0) !important; }
 }
 
 :focus-visible { outline: 3px solid var(--caramel); outline-offset: 3px; }
