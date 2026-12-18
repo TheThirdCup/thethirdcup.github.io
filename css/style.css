@@ -58,8 +58,17 @@
 .byline{display:inline-block;margin-top:6px;font-size:13px}
 .story-featured .byline{position:absolute;bottom:21px;left:calc(56% + 36px)}
 .guests{display:flex;align-items:center;gap:10px;margin:36px 0 18px}
-.guests:before{display:none}
+.guests .kicker{margin:0;letter-spacing:.13em}
+.guests .kicker:before{display:none}
 .guests:after{content:'';height:1px;flex:1;background:var(--line)}
+#another-round{order:1;min-height:44px;padding:0 4px;border:0;background:transparent;color:var(--green);font:italic 18px var(--serif)}
+#another-round span{display:inline-block;margin-left:5px;transition:transform .4s}
+#another-round:hover span{transform:rotate(95deg)}
+@media(max-width:370px){.guests{gap:4px}#another-round{font-size:15px}.guests .kicker{letter-spacing:.05em}}
+.story-grid .byline{display:inline-flex;align-items:center;gap:9px;margin-top:10px}
+.story-grid .byline img{border-radius:50%;width:28px;height:28px}
+.story-grid .story-cover{width:100%}.story-grid .story-link{width:100%;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:no-preference){.story-grid article{animation:turnPage .4s ease-out both}}
 .story-grid,.split,.project-inner,.chair-grid,.footer-inner,.overheard{display:grid;gap:32px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .story-grid .story-title{margin-top:20px}
 .story-grid article{display:flex;flex-direction:column;align-items:start}
@@ -270,7 +279,7 @@ dialog form {justify-content:space-between}dialog h2 {font-size:34px}
  @keyframes pour{from{transform:scaleX(0)}to{transform:scaleX(1)}}
  .hero-scene{animation:linger 9s ease-out both}.hero{overflow:hidden}
  .story-featured article,.demo p span:not([hidden]){animation:turnPage .55s ease-out both}
- #reader-controls.running::before{content:'';position:absolute;top:-2px;left:0;height:2px;width:100%;background:#ab6531;transform-origin:left;animation:pour 8s linear both}
+ #reader-controls.running::before{content:'';position:absolute;top:-2px;left:0;height:2px;width:100%;background:#ab6531;transform-origin:left;animation:pour var(--slide-duration) linear both}
  .overheard a{transition:transform .3s}.overheard a:hover{transform:rotate(0) translateY(-4px)}
  .revealable.is-visible:not(.book):not(.story-card-featured){animation:turnPage .5s ease-out}
 }
