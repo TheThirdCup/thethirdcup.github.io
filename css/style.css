@@ -1,4 +1,6 @@
 /* The Third Cup · reading room */
+.release-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;min-height:28px;margin-top:14px;color:var(--muted);font-size:14px}
+#release-version{padding:3px 10px;border-radius:5px;background:#e0e9de;color:var(--green);font:600 13px/1.5 ui-monospace,monospace}
 :root{--ink:#32251c;--paper:#fcf8ef;--muted:#705e4e;--line:#d9cbb7;--rust:#92431e;--green:#25463a;--serif:Georgia,'Times New Roman',serif;--head:76px}
 *{box-sizing:border-box}html{scroll-padding-top:var(--head);scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}a{color:inherit;text-decoration:none}button{cursor:pointer;font:inherit;color:inherit}img{display:block;max-width:100%;height:auto}h1,h2,h3,h4,p,figure,blockquote{margin:0}h1,h2,h3,h4,.story-title,.brand,.footer-tagline{font-family:var(--serif);font-weight:400;line-height:1.09;letter-spacing:-.035em}h2{font-size:clamp(36px,3.7vw,58px);text-wrap:balance}h3,h4{font-size:26px}a:focus-visible,button:focus-visible{outline:3px solid #cc8035;outline-offset:4px}
 .wrap{width:min(1140px,87%);margin:auto}

@@ -8,7 +8,7 @@
   <title>The Third Cup — Coffee, Technology, and the Stories In Between</title>
   <link rel="icon" type="image/png" sizes="128x128" href="assets/favicon.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=804ddfe18c9a">
   <script>
     // Progressive enhancement: only enable motion when JS + IntersectionObserver
     // are available and the user has not asked for reduced motion.
@@ -143,12 +143,17 @@
             <p aria-live="polite"><span>Lena arrived earlier than usual today.</span> <span lang="zh-CN">莉娜今天来得比平时早。</span></p></div>
         </div>
         <div class="project-copy">
-          <p class="kicker">From the workshop · v1.5.10</p>
+          <p class="kicker">From the workshop</p>
           <h2 id="projects-title">Local Translator</h2>
+          <div class="release-meta">
+            <span id="release-version" hidden></span>
+            <time id="release-date" hidden></time>
+            <a id="release-notes" class="text-link" href="https://github.com/TheThirdCup/local-translator/releases/latest">Latest release ↗</a>
+          </div>
           <p>I wanted to read a page in another language without losing my place. Then I wanted to write back.</p>
           <p>Read side by side in Chrome or Edge. Your browser sends your API key and text directly to the translation service you choose.</p>
           <div class="project-actions">
-            <a class="btn btn-primary" href="https://github.com/TheThirdCup/local-translator/releases/latest">Get the extension ↗</a>
+            <a id="release-download" class="btn btn-primary" href="https://github.com/TheThirdCup/local-translator/releases/latest">Get the extension ↗</a>
             <a class="text-link" href="https://github.com/TheThirdCup/local-translator" data-umami-event="project_local_translator">GitHub ↗</a>
             <a class="text-link" href="https://dev.to/thethirdcup/i-just-wanted-a-browser-translator-that-felt-right-4dki" data-umami-event="project_explore">Behind the project ↗</a>
           </div>
@@ -305,9 +310,10 @@
     </div>
   </footer>
 
-  <script src="js/stories.js"></script>
-  <script src="js/catalog.js"></script>
-  <script src="js/guests.js"></script>
-  <script src="js/main.js"></script>
+  <script src="js/stories.js?v=66a21ac36303"></script>
+  <script src="js/catalog.js?v=e0128fdf2412"></script>
+  <script src="js/guests.js?v=211fb27ac0cc"></script>
+  <script src="js/main.js?v=b5d95c5b8967"></script>
+  <script src="js/release.js?v=f67af0b3e45b"></script>
 </body>
 </html>
