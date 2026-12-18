@@ -96,8 +96,13 @@
           <input id="filter" type="search" aria-label="Search by title or author" placeholder="Search by title or author" autofocus>
           <div id="matches" role="status"></div><div id="results"></div>
         </dialog>
-        <h3 class="kicker guests">From our guests</h3>
-        <div id="stories-secondary" class="story-grid"></div>
+        <div id="guest-table" hidden>
+          <div class="guests">
+            <h3 class="kicker">From our guests</h3>
+            <button id="another-round" aria-controls="stories-secondary" data-umami-event="guest_round">Another round? <span aria-hidden="true">↻</span></button>
+          </div>
+          <div id="stories-secondary" class="story-grid" aria-live="polite" aria-atomic="true"></div>
+        </div>
         <noscript>
           <p class="noscript-note">Stories are loaded from <a href="https://dev.to/thethirdcup" target="_blank" rel="noopener noreferrer">our DEV page</a>.</p>
         </noscript>
@@ -302,6 +307,7 @@
 
   <script src="js/stories.js"></script>
   <script src="js/catalog.js"></script>
+  <script src="js/guests.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

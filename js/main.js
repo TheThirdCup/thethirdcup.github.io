@@ -66,16 +66,49 @@
     var author = document.createElement('a');
     author.className = 'byline'; author.href = 'https://dev.to/' + (story.profile || 'thethirdcup');
     author.textContent = story.author + ' ↗';
+    if (!large && story.avatar) {
+      const portrait = new Image(28,28);
+      portrait.loading = 'lazy'; portrait.referrerPolicy = 'no-referrer'; portrait.alt = '';
+      portrait.onerror = () => portrait.remove(); portrait.src = story.avatar;
+      author.prepend(portrait);
+    }
     article.append(card, author);
     return article;
   }
 
-  stories.filter(s => !s.featured).forEach(s => secondaryHost.appendChild(makeCard(s, false)));
   const catalog = window.CAFE_POSTS?.length ? window.CAFE_POSTS : stories;
   const itemsByUrl = new Map(stories.map(s => [s.url, s]));
   let slides = catalog.map(s => ({ ...s, ...itemsByUrl.get(s.url) }));
   const get = id => document.getElementById(id);
+  const round = get('another-round');
+  let edition, manual = false, showing = [];
+  function displayGuests(posts) {
+    showing = posts;
+    get('guest-table').hidden = !posts.length;
+    round.hidden = !edition.canRotate;
+    secondaryHost.replaceChildren(...posts.map(p => makeCard({...p,event:'guest_story'},false)));
+  }
+  function refreshGuests() {
+    const fresh = guestEdition(slides);
+    if (edition?.day === fresh.day && manual && showing.every(p => slides.some(s => s.url === p.url))) return;
+    manual = false;
+    edition = fresh;
+    if (JSON.stringify(showing) !== JSON.stringify(edition.daily)) displayGuests(edition.daily);
+    round.hidden = !edition.canRotate;
+  }
+  refreshGuests();
+  round.onclick = () => {
+    manual = true;
+    displayGuests(edition.next(slides[index]?.url));
+  };
+  function checkDate() {
+    if (!document.hidden && Math.floor((Date.now()+28800000)/86400000) !== edition.day) refreshGuests();
+  }
+  document.addEventListener('visibilitychange',checkDate);
+  setInterval(checkDate,60000);
   const controls = get('reader-controls');
+  const slideDuration = 5000;
+  controls.style.setProperty('--slide-duration', slideDuration + 'ms');
   const playback = get('playback');
   const archive = get('archive');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -89,7 +122,7 @@
     playback.setAttribute('aria-label', stopped ? 'Play stories' : 'Pause rotation');
     playback.title = playback.getAttribute('aria-label');
     featuredHost.setAttribute('aria-live', stopped ? 'polite' : 'off');
-    if (running) timer = setTimeout(() => render(index + 1), 8000);
+    if (running) timer = setTimeout(() => render(index + 1), slideDuration);
   }
   function render(n) {
     if (!slides.length) return;
@@ -159,7 +192,11 @@
     const list = get('writers');
     const links = new Map([...list.children].map(li => [li.dataset.profile, li]));
     let i = 0;
-    for (const [key, writer] of writers) {
+    const byName = new Intl.Collator('en', {sensitivity:'base', numeric:true, ignorePunctuation:true});
+    const sortName = writer => writer.author.normalize('NFKC').replace(/^[^\p{L}\p{N}]+/u,'') || writer.profile;
+    const ordered = [...writers].sort(([a,x],[b,y]) =>
+      byName.compare(sortName(x),sortName(y)) || byName.compare(a,b));
+    for (const [key, writer] of ordered) {
       const li = links.get(key) || document.createElement('li');
       if (!links.has(key)) {
         li.dataset.profile = key;
@@ -241,6 +278,7 @@
       const retained = next.findIndex(s => s.id === current?.id);
       const keep = retained >= 0 && (!firstFetch || interacted || hovering || archive.open || featuredHost.contains(document.activeElement));
       slides = next;
+      refreshGuests();
       showWriters(slides);
       if (keep) {
         index = retained;
