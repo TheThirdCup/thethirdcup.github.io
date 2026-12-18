@@ -231,6 +231,12 @@ a { color: var(--coffee); }
 .about-mark { font-size: 4.5rem; line-height: 1; flex: 0 0 auto; }
 .about-copy h2 { margin-bottom: 0.7rem; }
 .about-copy p:last-child { margin: 0; color: var(--text-soft); }
+.about-copy p.about-contact:last-child { margin-top: 0.9rem; }
+.about-contact a {
+  color: var(--coffee); font-weight: 600; text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.about-contact a:hover { color: var(--coffee-deep); }
 
 /* Footer */
 .site-footer { background: var(--coffee-deep); color: var(--beige); padding: 2.8rem 0; }
