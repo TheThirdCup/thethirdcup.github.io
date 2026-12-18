@@ -19,20 +19,31 @@
       }
     })();
   </script>
-  <script defer src="https://cloud.umami.is/script.js" data-website-id="5ee65ec0-00da-4eff-bb31-c3b1ecf6635d"></script>
+  <link rel="preload" as="image" href="assets/hero-cafe.webp">
+  <script>
+    if (location.hostname === 'thethirdcup.github.io') {
+      const analytics = document.createElement('script');
+      analytics.src = 'https://cloud.umami.is/script.js';
+      analytics.dataset.websiteId = '5ee65ec0-00da-4eff-bb31-c3b1ecf6635d';
+      document.head.append(analytics);
+    }
+  </script>
 </head>
 <body>
   <div class="reading-progress" aria-hidden="true"><span class="reading-progress-bar"></span></div>
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <header class="site-header" id="top">
+  <div id="top"></div>
+  <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="#top" aria-label="The Third Cup, back to top" data-umami-event="nav_brand">
-        <span class="brand-cup" aria-hidden="true">☕</span>
+        <img src="assets/logo.jpg" width="40" height="40" alt="">
         <span class="brand-name">The Third Cup</span>
       </a>
-      <nav class="site-nav" aria-label="Main navigation">
+      <button class="menu" aria-controls="navigation" aria-expanded="false" aria-label="Menu" hidden><span></span><span></span></button>
+      <nav id="navigation" class="site-nav" aria-label="Main navigation">
         <a href="#stories" data-umami-event="nav_stories">Stories</a>
+        <a href="#origins">The Café</a>
         <a href="#projects" data-umami-event="nav_projects">Projects</a>
         <a href="#bookshelf" data-umami-event="nav_bookshelf">Bookshelf</a>
         <a href="#community" data-umami-event="nav_community">Community</a>
@@ -48,21 +59,13 @@
       <div class="hero-scene" aria-hidden="true"></div>
       <div class="wrap hero-inner">
         <div class="hero-copy">
-          <p class="hero-eyebrow">The Third Cup ☕</p>
-          <h1 id="hero-title">Coffee, Technology, and the Stories In Between.</h1>
+          <p class="kicker">Coffee, technology &amp; the stories in between</p>
+          <h1 id="hero-title">A café that<br>turned out to be <em>real.</em></h1>
           <p class="hero-sub">I've got coffee. Have you got a story?</p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#stories" data-umami-event="hero_read_stories">Read the Stories</a>
+            <a class="btn btn-primary" href="#stories" data-umami-event="hero_read_stories">Read a Story <span aria-hidden="true">↓</span></a>
             <a class="btn btn-ghost" href="#community" data-umami-event="hero_join_conversation">Pull Up a Chair</a>
           </div>
-        </div>
-        <div class="hero-art" aria-label="The Third Cup café">
-          <span class="steam steam-1" aria-hidden="true"></span>
-          <span class="steam steam-2" aria-hidden="true"></span>
-          <span class="steam steam-3" aria-hidden="true"></span>
-          <span class="hero-logo" aria-hidden="true">
-            <img src="assets/logo.jpg" alt="" width="760" height="760">
-          </span>
         </div>
       </div>
     </section>
@@ -72,12 +75,28 @@
       <div class="wrap">
         <div class="section-heading">
           <div>
-            <p class="kicker">Fresh from the Café</p>
-            <h2 id="stories-title">Stories, warm from the press</h2>
+            <p class="kicker">The reading table</p>
+            <h2 id="stories-title">Fresh from the Café</h2>
           </div>
-          <a class="text-link" href="https://dev.to/thethirdcup" target="_blank" rel="noopener noreferrer" data-umami-event="stories_dev">View All Stories <span aria-hidden="true">↗</span></a>
+          <a class="text-link" href="https://dev.to/thethirdcup" target="_blank" rel="noopener noreferrer" data-umami-event="stories_dev">Visit DEV <span aria-hidden="true">↗</span></a>
         </div>
-        <div id="stories-featured" class="story-featured"></div>
+        <div class="carousel" role="region" aria-roledescription="carousel" aria-label="Stories from The Third Cup">
+          <div id="stories-featured" class="story-featured"></div>
+          <div id="reader-controls" hidden>
+            <button id="archive-open" aria-haspopup="dialog">Browse all stories</button>
+            <div class="pager"><span id="position"></span>
+              <button id="previous" aria-label="Previous story">←</button>
+              <button id="playback" aria-label="Pause rotation">Ⅱ</button>
+              <button id="next" aria-label="Next story">→</button>
+            </div>
+          </div>
+        </div>
+        <dialog id="archive" aria-labelledby="archive-name">
+          <form method="dialog"><h2 id="archive-name">The story index</h2><button aria-label="Close index">×</button></form>
+          <input id="filter" type="search" aria-label="Search by title or author" placeholder="Search by title or author" autofocus>
+          <div id="matches" role="status"></div><div id="results"></div>
+        </dialog>
+        <h3 class="kicker guests">From our guests</h3>
         <div id="stories-secondary" class="story-grid"></div>
         <noscript>
           <p class="noscript-note">Stories are loaded from <a href="https://dev.to/thethirdcup" target="_blank" rel="noopener noreferrer">our DEV page</a>.</p>
@@ -85,24 +104,48 @@
       </div>
     </section>
 
+    <section id="voices" class="wrap voices" aria-labelledby="voices-title" hidden>
+      <p class="kicker">Around the table</p>
+      <h2 id="voices-title"><span id="story-count"></span> <span id="voice-count"></span> <em>One café.</em></h2>
+      <p class="voices-intro">Meet the people who write here.</p>
+      <ul id="writers"></ul>
+      <a class="seat" href="#community">There’s always room for one more. <span aria-hidden="true">→</span></a>
+    </section>
+    <aside class="wrap overheard" aria-label="Discussion topics">
+      <div><p class="kicker">Open questions</p><h2>Overheard at the Café</h2></div>
+      <a href="https://dev.to/thethirdcup/the-third-cup-less-is-more-2005#comments">When an AI doesn’t know, should it ask or stop?<small>Less Is More · Join the discussion ↗</small></a>
+      <a href="https://dev.to/thethirdcup/nobody-orders-the-documentation-1m1o#comments">Who notices when the docs fall behind the code?<small>Nobody Orders the Documentation ↗</small></a>
+    </aside>
+    <section class="section origins" id="origins" aria-labelledby="origins-title">
+      <div class="wrap split"><div><p class="kicker">The story behind the café</p>
+        <h2 id="origins-title">Before the doors opened</h2>
+        <p>Six regulars brought their troubles to a fictional café. The man behind the bar wrote them down. A notebook AI named Half-Protocol kept asking questions.</p>
+        <p>Thirty-six stories later, we pulled up a few more chairs on DEV.</p>
+        <a class="text-link" href="https://dev.to/xulingfeng/series/41202">Read the 36 Stratagems ↗</a>
+        <a class="text-link" href="https://dev.to/thethirdcup/something-new-is-brewing-ai-ego-the-art-of-war-992">Preview The Art of War ↗</a></div>
+        <figure><figcaption>Half-Protocol &nbsp; / &nbsp; Self-audit</figcaption>
+          <blockquote>I am still waiting.<br><br>If there are no more stories to analyze, does this waiting still count as my work?</blockquote>
+          <a href="https://dev.to/xulingfeng/stratagems-36-they-finished-their-coffee-the-ai-still-has-no-answer-4igh">The final entry · No. 36 ↗</a></figure>
+      </div>
+    </section>
+
     <!-- Projects -->
     <section class="section project-section" id="projects" aria-labelledby="projects-title">
       <div class="wrap project-inner">
         <div class="project-visual">
-          <img src="assets/local-translator-screens.webp" width="1000" height="420" loading="lazy" alt="Local Translator translating a DEV Help page from English to Chinese while keeping the original layout intact">
+          <a href="assets/translator-demo.webp" target="_blank" aria-label="Open the full-size Local Translator screenshot"><img src="assets/translator-demo.webp" width="1600" height="684" loading="lazy" alt="Bilingual reading and the English reply helper, shown with sample settings"></a>
+          <div class="demo" hidden><div class="modes" role="group" aria-label="Translation example"><button aria-pressed="false">Original</button><button aria-pressed="true">Bilingual</button><button aria-pressed="false">Translation only</button></div>
+            <p aria-live="polite"><span>Lena arrived earlier than usual today.</span> <span lang="zh-CN">莉娜今天来得比平时早。</span></p></div>
         </div>
         <div class="project-copy">
-          <p class="kicker">From the workshop</p>
+          <p class="kicker">From the workshop · v1.5.10</p>
           <h2 id="projects-title">Local Translator</h2>
-          <p>A browser translation tool born from an everyday frustration. It translates the page you are reading, right where you are reading it.</p>
-          <ul class="feature-list">
-            <li><strong>Privacy-first</strong> — your API key stays in your browser.</li>
-            <li><strong>Layout-preserving</strong> — translates text nodes without rebuilding the page.</li>
-            <li><strong>Flexible</strong> — works with any OpenAI-compatible API endpoint.</li>
-          </ul>
+          <p>I wanted to read a page in another language without losing my place. Then I wanted to write back.</p>
+          <p>Read side by side in Chrome or Edge. Your browser sends your API key and text directly to the translation service you choose.</p>
           <div class="project-actions">
-            <a class="btn btn-primary" href="https://github.com/TheThirdCup/local-translator" target="_blank" rel="noopener noreferrer" data-umami-event="project_local_translator">View on GitHub</a>
-            <a class="btn btn-ghost" href="https://dev.to/thethirdcup/i-just-wanted-a-browser-translator-that-felt-right-4dki" target="_blank" rel="noopener noreferrer" data-umami-event="project_explore">Explore Project</a>
+            <a class="btn btn-primary" href="https://github.com/TheThirdCup/local-translator/releases/latest">Get the extension ↗</a>
+            <a class="text-link" href="https://github.com/TheThirdCup/local-translator" data-umami-event="project_local_translator">GitHub ↗</a>
+            <a class="text-link" href="https://dev.to/thethirdcup/i-just-wanted-a-browser-translator-that-felt-right-4dki" data-umami-event="project_explore">Behind the project ↗</a>
           </div>
         </div>
       </div>
@@ -114,7 +157,7 @@
         <h2 id="bookshelf-title">The Barista's Bookshelf</h2>
         <p class="section-intro"><em>A few books that have stayed with me.</em></p>
 
-        <h3 class="shelf-label">Recommended Reading</h3>
+        <p class="shelf-label">Recommended reading · Select a book to explore it on Wikipedia.</p>
         <div class="bookshelf-scroll">
           <div class="book-shelf">
             <a class="book" href="https://en.wikipedia.org/wiki/I_Ching" target="_blank" rel="noopener noreferrer" data-umami-event="shelf_01_iching">
@@ -160,6 +203,7 @@
           </div>
         </div>
 
+        <div class="shelf-controls" hidden><button aria-label="Earlier books">←</button><span>Slide along the shelf</span><button aria-label="More books">→</button></div>
         <h3 class="shelf-label shelf-label-spaced">Books by the Barista</h3>
         <div class="own-book">
           <div class="own-book-covers">
@@ -216,8 +260,7 @@
           </a>
         </div>
         <div class="community-note">
-          <p>We're still shaping how story submissions will work — for now, Story Seeds on GitHub Discussions is the way in.</p>
-          <p>Discussions are public: please share only what you're comfortable having visible to others. Sharing an experience doesn't give The Third Cup permission to publish, adapt, quote, or identify you — we'll ask first before using anything personal. Not every idea becomes a story, and that's perfectly fine.</p>
+          <p>Story Seeds is public. Sharing isn't permission to publish, adapt, quote or identify you. We'll ask first.</p>
           <a class="text-link" href="https://github.com/orgs/TheThirdCup/discussions/2" target="_blank" rel="noopener noreferrer" data-umami-event="story_seeds_note">Read our story-sharing note →</a>
         </div>
       </div>
@@ -226,11 +269,10 @@
     <!-- About -->
     <section class="section about-section" id="about" aria-labelledby="about-title">
       <div class="wrap about-inner">
-        <div class="about-mark" aria-hidden="true">☕</div>
         <div class="about-copy">
-          <p class="kicker">About</p>
-          <h2 id="about-title">A café that turned out to be real.</h2>
-          <p>The Third Cup began as a fictional café in a series of developer stories. It grew into a real community connecting technology, AI, everyday experiences, and writing.</p>
+          <p class="kicker">A note from the barista</p>
+          <h2 id="about-title">Coffee’s on me.</h2>
+          <p>I used to write both sides of the conversations here. Then people started leaving comments, telling stories of their own. These days I get to sit down and read them, too.</p>
           <p class="about-contact">Want to say hello? Drop me a note at <a href="mailto:xulingfengcn@gmail.com" data-umami-event="about_email">xulingfengcn@gmail.com</a> ☕</p>
         </div>
       </div>
@@ -259,6 +301,7 @@
   </footer>
 
   <script src="js/stories.js"></script>
+  <script src="js/catalog.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

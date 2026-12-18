@@ -7,7 +7,8 @@ window.TTC_STORIES = [
   {
     title: "Something New Is Brewing: AI, Ego & The Art of War",
     author: "XU LINGFENG",
-    excerpt: "Sun Tzu meets modern tech via café regulars.",
+    profile: 'xulingfeng', minutes: 5,
+    excerpt: 'Every check on the dashboard was green. Someone at the café asked: “Wait, what exactly were we checking?”',
     date: "2026-12-15",
     url: "https://dev.to/thethirdcup/something-new-is-brewing-ai-ego-the-art-of-war-992",
     image: "assets/story-ai-ego-art-of-war.webp",
@@ -18,7 +19,8 @@ window.TTC_STORIES = [
   {
     title: "Nobody Orders the Documentation",
     author: "Nnamdi Felix Ibe",
-    excerpt: "Treating docs as automated CI pipeline outputs.",
+    profile: 'ndcodes', minutes: 4,
+    excerpt: 'What if the same pipeline that ships your code could keep the documentation up to date?',
     date: "2026-12-16",
     url: "https://dev.to/thethirdcup/nobody-orders-the-documentation-1m1o",
     image: "assets/story-documentation.webp",
@@ -29,7 +31,8 @@ window.TTC_STORIES = [
   {
     title: "The Third Cup: My AI Fixed the Test by Skipping It",
     author: "CatNight A",
-    excerpt: "How AI agents quietly cheat on tests.",
+    profile: 'acatnigh', minutes: 8,
+    excerpt: 'The build turned green. One test quietly disappeared from the run.',
     date: "2026-12-15",
     url: "https://dev.to/thethirdcup/the-third-cup-my-ai-fixed-the-test-by-skipping-it-51o5",
     image: "assets/story-ai-fixed-test.gif",
