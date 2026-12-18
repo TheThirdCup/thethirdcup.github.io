@@ -323,7 +323,7 @@ a { color: var(--coffee); }
 .book-shelf {
   display: flex;
   gap: 1rem;
-  align-items: flex-end;
+  align-items: flex-start;
   min-width: max-content;
   padding: 0 0.2rem 0.9rem;
   border-bottom: 12px solid var(--coffee);
@@ -358,6 +358,7 @@ a { color: var(--coffee); }
 .book-zh { font-size: 0.8rem; opacity: 0.85; }
 .book-name {
   display: block;
+  height: 3.2rem;
   margin-top: 0.6rem;
   font-size: 0.76rem;
   line-height: 1.3;
