@@ -1,0 +1,99 @@
+/* A shallow ledge, cloth spines and a removable catalogue slip. */
+#bookshelf .bookshelf-scroll {padding:38px 0 12px}
+#bookshelf .book-shelf {
+  position:relative;
+  isolation:isolate;
+  border:0;
+  padding-bottom:19px;
+  background:linear-gradient(transparent 54%,#81573926 83%,#4a2b1a66 calc(100% - 19px),transparent 0);
+  box-shadow:none;
+}
+#bookshelf .book-shelf::after {
+  content:'';position:absolute;inset:auto 0 0;height:19px;border-radius:2px;
+  background:linear-gradient(#e9b579 0,#9b5d34 25%,#66391d 29%,transparent 38% 85%,#46261c),
+    repeating-linear-gradient(2deg,#fbcf9420 0 1px,transparent 1px 4px),linear-gradient(95deg,#684024,#a56b41,#684024);
+  box-shadow:0 6px 8px #421e142b;
+}
+#bookshelf .book {transform:none}
+#bookshelf .book-cover {position:relative;transform-origin:50% 100%}
+#bookshelf .book-cover::after {
+  content:'';position:absolute;inset:6px 3px;pointer-events:none;
+  border-block:2px solid #ffd9906b;box-shadow:0 1px #30170d75,0 -1px #30170d75;
+}
+#bookshelf .book:is(:hover,:focus-visible,.tc-pulled) {z-index:2}
+#bookshelf .book:is(:hover,:focus-visible,.tc-pulled) .book-cover {
+  box-shadow:0 10px 14px #341b1470,inset 0 0 0 2px #f7da8a80;
+  outline-color:#ffdb8e;
+}
+#tc-reading-card {width:min(440px,90vw);padding:0;border-radius:5px;background:#fdf6e4;box-shadow:0 26px 66px #170d0999}
+#tc-reading-card::backdrop {background:#201612ad}
+#tc-reading-card .tc-slip {
+  border-left:14px solid var(--cloth);padding:18px clamp(18px,5vw,38px) 30px;
+  box-shadow:inset 5px 0 6px -4px #27180e75;
+  background:repeating-linear-gradient(0deg,transparent 0 26px,#7944200d 26px 27px);
+}
+#tc-reading-card form {border-bottom:1px solid #bca584;padding-bottom:10px}
+#tc-reading-card button {flex:none;width:44px;height:44px}
+#tc-reading-card :is(.tc-number,.tc-pair span) {display:block;font:600 11px/1.6 monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+#tc-reading-card .tc-chinese {display:block;margin:24px 0 6px;letter-spacing:.2em;color:var(--cloth);font:22px var(--serif)}
+#tc-reading-card h2 {margin-bottom:12px;font-size:clamp(30px,6vw,42px)}
+#tc-reading-card a {display:inline-block;padding:10px 0;color:var(--rust);font-weight:600;text-decoration:underline;text-underline-offset:4px}
+#tc-reading-card a:hover {color:var(--green)}
+#tc-reading-card .tc-pair {border-top:1px dashed #bca584;margin-top:18px;padding-top:18px}
+
+/* The hinges and keyboard sit outside the display, within the column. */
+.origins figure.tc-notebook {
+  width:92%;max-width:560px;min-width:0;margin:0 auto 68px;position:relative;
+  padding:10px clamp(10px,1.4vw,18px) 20px;
+  background:linear-gradient(128deg,#786e5d,#514f46 32%,#3a3932 80%,#5b594d);
+  border:1px solid #a8a088;border-radius:15px 15px 7px 7px;
+  box-shadow:inset 0 2px #ece1bb45,inset 0 -5px #17171291,0 14px 28px #07141170;
+  font:14px/1.5 ui-monospace,'Courier New',monospace;
+}
+.tc-notebook figcaption,.tc-notebook .tc-status,.tc-notebook .tc-keys {display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.origins .tc-notebook figcaption {margin:0 5px 9px;color:#f5e6c6;font:600 11px/1.4 monospace;letter-spacing:.11em}
+.tc-notebook figcaption span::after {content:'';display:inline-block;width:6px;height:6px;border-radius:50%;margin-left:10px;background:#f4b661;box-shadow:0 0 6px #ffc057}
+.tc-notebook.tc-awake figcaption span::after {background:#afffa6;box-shadow:0 0 7px #8cff93}
+.tc-notebook .tc-screen {
+  display:grid;min-height:294px;padding:clamp(12px,2vw,22px);
+  color:#c4f4c2;border-radius:8px;border:3px solid #262720;
+  box-shadow:0 1px #aaa58b,inset 0 0 25px #0009;
+  background:repeating-linear-gradient(0deg,transparent 0 2px,#040e0d30 2px 3px),radial-gradient(ellipse at 45% 38%,#1e4235,#0b201c 88%);
+}
+.tc-notebook button {background:none;border:1px solid #a9d6af78;border-radius:4px;padding:6px 9px;min-height:44px;font-size:13px}
+.tc-notebook button:hover,.tc-notebook button:focus-visible {background:#d1ffca1f;border-color:currentColor}
+.tc-notebook .tc-wake {place-self:center;padding:14px 20px;font-size:15px}
+.tc-notebook .tc-wake span {display:block;font-size:28px;line-height:1.4}
+#tc-console:not([hidden]) {display:flex;flex-direction:column}
+.tc-notebook .tc-status {color:#9dc49d;font-size:12px;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid #8fc79a44;padding-bottom:9px}
+.origins .tc-notebook blockquote {font:inherit;line-height:1.5;margin:16px 0;white-space:pre-wrap;min-height:10.5em;overflow-wrap:anywhere;text-shadow:0 0 6px #b6ffa03b}
+.tc-notebook blockquote span::after {content:attr(data-rest)}
+.tc-notebook blockquote span::before {content:'';position:absolute;visibility:visible;background:currentColor;width:.55em;height:1em;margin-top:.22em}
+.tc-notebook .tc-keys {margin-top:auto;justify-content:flex-end}
+.origins .tc-notebook .tc-keys a {margin-right:auto;padding:12px 0;text-decoration:underline;text-underline-offset:4px}
+.tc-notebook .tc-deck {
+  position:absolute;left:-4%;bottom:-57px;width:108%;height:56px;pointer-events:none;
+  background:linear-gradient(#24251f 0 8%,#88816c 9%,#686457 60%,#918974 78%,#49483c 81% 94%,#22241d 95%);
+  clip-path:polygon(4% 0,96% 0,100% 80%,99% 100%,1% 100%,0 80%);
+}
+.tc-notebook .tc-deck::before {
+  content:'';position:absolute;inset:8px 9% 24px;transform:perspective(100px) rotateX(16deg);
+  background:repeating-linear-gradient(90deg,transparent 0 calc(6.25% - 2px),#716d5d 0 6.25%),repeating-linear-gradient(#282922 0 4px,#48473c 4px 5px,#837b67 5px 6px);
+}
+.tc-notebook .tc-deck::after {content:'';position:absolute;inset:34px 40% 13px;border:1px solid #524e42;border-radius:2px;box-shadow:0 1px #b5a785}
+
+@media (max-width:640px) {
+  .origins figure.tc-notebook {width:96%}
+  .tc-notebook .tc-deck {left:-2%;width:104%}
+  .origins .tc-notebook .tc-keys a {flex-basis:100%}
+  .tc-notebook .tc-keys {justify-content:space-between}
+  .tc-notebook .tc-screen {min-height:360px}
+}
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.quiet) #bookshelf .book-cover {transition:transform .32s ease,box-shadow .32s ease}
+  body:not(.quiet) #bookshelf .book:is(:hover,:focus-visible,.tc-pulled) .book-cover {transform:translateY(-15px) perspective(480px) rotateX(-4deg) scale(1.035)}
+  body:not(.quiet) #tc-reading-card[open] {animation:tc-slip-in .26s ease-out}
+  body:not(.quiet) .tc-notebook.tc-awake .tc-screen {animation:tc-power-on .32s ease-out}
+  @keyframes tc-slip-in {from {opacity:0;transform:translateY(12px) rotate(-1.5deg)}}
+  @keyframes tc-power-on {from {filter:brightness(.55)} 65% {filter:brightness(1.3)}}
+}
