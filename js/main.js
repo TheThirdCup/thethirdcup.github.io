@@ -113,13 +113,63 @@
   const archive = get('archive');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let index = 0, interacted = false;
-  let stopped = reduced.matches, hovering = false, inView = false, timer;
+  let stopped = false, hovering = false, inView = false, timer;
+  const still = get('still');
+  const hero = document.querySelector('.hero');
+  const hour = new Date().getHours();
+  hero.dataset.hour = hour < 6 || hour >= 21 ? 'night' : hour < 11 ? 'morning' : hour < 17 ? 'day' : 'evening';
+  function setQuiet(value) {
+    document.body.classList.toggle('quiet',value);
+    still.textContent = value ? 'Resume motion' : 'Pause motion';
+    still.setAttribute('aria-pressed',String(value));
+    schedule();
+  }
+  still.onclick = () => setQuiet(!document.body.classList.contains('quiet'));
+  document.querySelector('.atmosphere').hidden=false;
+  hero.addEventListener('pointermove', e=>{
+    if (e.pointerType!=='mouse' || document.body.classList.contains('quiet')) return;
+    hero.style.setProperty('--drift',`${(e.clientX/innerWidth-.5)*14}px`);
+  });
+  hero.onpointerleave=()=>hero.style.setProperty('--drift','0px');
+  const listen=get('listen');
+  let audio;
+  listen.onclick=async()=>{
+    try {
+      if (!audio) {
+        audio=new AudioContext();
+        const noise=audio.createBuffer(1,audio.sampleRate*6,audio.sampleRate);
+        const data=noise.getChannelData(0);
+        for(let i=0;i<data.length;i++) data[i]=Math.random()*2-1;
+        const rain=audio.createBufferSource(), filter=audio.createBiquadFilter(), gain=audio.createGain();
+        rain.buffer=noise;rain.loop=true;filter.type='lowpass';filter.frequency.value=1450;
+        gain.gain.value=.085;rain.connect(filter).connect(gain).connect(audio.destination);rain.start();
+      }
+      const on=listen.getAttribute('aria-pressed')!=='true';
+      if(on) await audio.resume(); else await audio.suspend();
+      listen.setAttribute('aria-pressed',String(on));
+      listen.lastElementChild.textContent=on?'Stop rain':'Rain sounds';
+    } catch {listen.textContent='Audio unavailable';listen.disabled=true;}
+  };
+  const sides=[document.querySelector('.before'),document.querySelector('.after')];
+  function previews(){
+    sides.forEach((button,i)=>{
+      button.hidden=slides.length<3;
+      if(button.hidden)return;
+      const item=slides[(index+(i?1:-1)+slides.length)%slides.length];
+      const img=button.querySelector('img');
+      img.onerror=()=>{img.onerror=null;img.src='assets/hero-cafe.webp'};
+      img.src=item.image||'assets/hero-cafe.webp';
+      button.setAttribute('aria-label',(i?'Next: ':'Previous: ')+item.title);
+      button.onclick=()=>move(i?1:-1);
+    });
+  }
   function schedule() {
     clearTimeout(timer);
-    const running = !stopped && !hovering && inView && !document.hidden && !archive.open && slides.length > 1;
+    const running = !stopped && !document.body.classList.contains('quiet') && !hovering && inView && !document.hidden && !document.querySelector('dialog[open]') && slides.length > 1;
     controls.classList.toggle('running', running);
-    playback.textContent = stopped ? '▶' : 'Ⅱ';
-    playback.setAttribute('aria-label', stopped ? 'Play stories' : 'Pause rotation');
+    const paused = stopped || document.body.classList.contains('quiet');
+    playback.textContent = paused ? '▶' : 'Ⅱ';
+    playback.setAttribute('aria-label', paused ? 'Play stories' : 'Pause rotation');
     playback.title = playback.getAttribute('aria-label');
     featuredHost.setAttribute('aria-live', stopped ? 'polite' : 'off');
     if (running) timer = setTimeout(() => render(index + 1), slideDuration);
@@ -130,6 +180,7 @@
     const card = makeCard(slides[index], true);
     card.querySelector('img').loading = 'eager';
     featuredHost.replaceChildren(card);
+    previews();
     get('position').textContent = String(index+1).padStart(2,'0') + ' / ' + slides.length;
     controls.hidden = false;
     controls.classList.remove('running');
@@ -139,7 +190,11 @@
   function move(step) { interacted = true; stopped = true; render(index + step); }
   get('previous').onclick = () => move(-1);
   get('next').onclick = () => move(1);
-  playback.onclick = () => { interacted = true; stopped = !stopped; schedule(); };
+  playback.onclick = () => {
+    interacted = true;
+    if(document.body.classList.contains('quiet')) { stopped=false;setQuiet(false); }
+    else {stopped = !stopped;schedule();}
+  };
   featuredHost.onmouseenter = () => { hovering = true; schedule(); };
   featuredHost.onmouseleave = () => { hovering = false; schedule(); };
   featuredHost.addEventListener('focusin', () => { stopped = true; schedule(); });
@@ -158,7 +213,20 @@
     if (Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)*1.5) { suppressClickUntil=Date.now()+350; move(dx<0?1:-1); }
   });
   featuredHost.addEventListener('click', e => { if(Date.now()<suppressClickUntil) e.preventDefault(); },true);
-  reduced.addEventListener('change', () => { if (reduced.matches) stopped=true; schedule(); });
+  let dragStart;
+  featuredHost.ondragstart=e=>e.preventDefault();
+  featuredHost.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='mouse' && e.button===0 && e.target.closest('.story-cover')) dragStart=e.clientX;
+  });
+  window.addEventListener('pointerup',e=>{
+    if(dragStart==null)return;
+    const dx=e.clientX-dragStart;dragStart=null;
+    if(Math.abs(dx)>48){suppressClickUntil=Date.now()+350;move(dx<0?1:-1);}
+  });
+  window.addEventListener('pointercancel',()=>{dragStart=null;touch=null});
+  reduced.addEventListener('change', () => setQuiet(reduced.matches));
+  setQuiet(reduced.matches);
+  new MutationObserver(schedule).observe(document.body,{attributes:true,subtree:true,attributeFilter:['open']});
   document.addEventListener('visibilitychange', schedule);
   render(index);
   if ('IntersectionObserver' in window) {
@@ -180,6 +248,27 @@
   get('archive-open').textContent='Browse all '+slides.length+' stories';
   get('archive-open').onclick=()=>{filter.value='';search();archive.showModal();schedule();};
   archive.onclose=schedule; filter.oninput=search;
+
+  const writerCard=get('writer-card');
+  function openWriter(key) {
+    const posts=slides.filter(s=>s.profile?.toLowerCase()===key);
+    if(!posts.length)return;
+    get('writer-name').textContent=posts[0].author;
+    get('writer-total').textContent=posts.length+(posts.length===1?' story':' stories')+' at The Third Cup';
+    get('writer-link').href='https://dev.to/'+posts[0].profile;
+    const more=get('writer-more');
+    const show=count=>{
+      get('writer-posts').replaceChildren(...posts.slice(0,count).map(s=>{
+        const a=document.createElement('a');a.href=s.url;a.target='_blank';a.rel='noopener noreferrer';
+        a.textContent=s.title;
+        const meta=document.createElement('small');meta.textContent=fmtDate(s.date)+' · '+s.minutes+' min read ↗';
+        a.append(meta);return a;
+      }));
+      more.hidden=posts.length<=count;
+    };
+    show(3);more.onclick=()=>{show(posts.length);get('writer-posts').children[3]?.focus()};
+    writerCard.showModal();get('writer-posts').scrollTop=0;
+  }
 
   // Count distinct contributors, not members or comments. Newest byline wins.
   function showWriters(posts) {
@@ -203,7 +292,9 @@
         const link = document.createElement('a');
         link.href = 'https://dev.to/' + writer.profile;
         link.target = '_blank'; link.rel = 'noopener noreferrer';
-        link.dataset.umamiEvent = 'writer_profile';
+        link.dataset.umamiEvent = 'writer_card';
+        link.setAttribute('aria-haspopup','dialog');
+        link.onclick=e=>{if(!e.metaKey&&!e.ctrlKey&&!e.shiftKey){e.preventDefault();openWriter(key)}};
         const portrait = document.createElement('span');
         portrait.setAttribute('aria-hidden', 'true');
         portrait.className = 'portrait';
@@ -278,10 +369,12 @@
       const retained = next.findIndex(s => s.id === current?.id);
       const keep = retained >= 0 && (!firstFetch || interacted || hovering || archive.open || featuredHost.contains(document.activeElement));
       slides = next;
+      window.dispatchEvent(new CustomEvent('cafe:posts',{detail:slides}));
       refreshGuests();
       showWriters(slides);
       if (keep) {
         index = retained;
+        previews();
         get('position').textContent = String(index+1).padStart(2,'0')+' / '+slides.length;
       } else render(0);
       get('archive-open').textContent = 'Browse all '+slides.length+' stories';
