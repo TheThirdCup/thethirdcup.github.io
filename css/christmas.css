@@ -3,6 +3,9 @@
 .christmas-cafe #stories-title .christmas-ornament,.christmas-cafe #bookshelf-title .christmas-ornament{rotate:8deg}
 .christmas-cafe #origins-title .christmas-ornament,.christmas-cafe #projects-title .christmas-ornament{rotate:-8deg}
 .christmas-cafe .site-header{border-bottom-color:#82603155}
+.christmas-cafe #writers .portrait{overflow:visible}
+.christmas-cafe #writers .portrait img{border-radius:inherit}
+.christmas-cafe #writers .portrait::after{content:"";position:absolute;z-index:1;pointer-events:none;inline-size:72%;aspect-ratio:64/46;inset-block-start:-26%;inset-inline-start:-8%;background:url('../assets/christmas-santa-hat.svg') center/contain no-repeat;rotate:-13deg;filter:drop-shadow(0 1px 2px #36241655)}
 .christmas-cafe{--christmas-trim-height:36px;scroll-padding-top:calc(var(--head) + var(--christmas-trim-height))}
 .christmas-cafe .reading-progress-bar{background:#9b463d}
 .christmas-cafe .christmas-trim{display:block;pointer-events:none;position:relative;height:var(--christmas-trim-height);overflow:hidden;background:linear-gradient(180deg,#533726,#30241c)}
