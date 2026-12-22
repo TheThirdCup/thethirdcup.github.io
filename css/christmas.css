@@ -1,0 +1,10 @@
+.christmas-trim,.christmas-note{display:none}
+.christmas-cafe .site-header{border-bottom-color:#82603155}
+.christmas-cafe .reading-progress-bar{background:#9b463d}
+.christmas-cafe .christmas-trim{display:block;pointer-events:none;position:absolute;inset:0;z-index:0;overflow:hidden}
+.christmas-cafe .christmas-trim::before{content:"";position:absolute;inset:0 0 auto;height:66px;background:url('../assets/christmas-lights.svg') repeat-x center top/300px 65px}
+.christmas-cafe .christmas-trim span{position:absolute;inset:0;background:radial-gradient(ellipse at 89% 20%,#b291351f,transparent 37%)}
+.christmas-cafe .hero-inner{z-index:1}
+.christmas-cafe .christmas-note{display:inline-flex;align-items:center;gap:.6em;width:fit-content;margin:10px 0 0;padding:5px 11px;border:1px solid #f6d9a879;border-radius:999px;background:#233a31;color:#fff0d4;font:600 .76rem/1.35 system-ui,sans-serif;letter-spacing:.06em}
+.christmas-cafe .christmas-note span{color:#ffca76}
+@media(max-width:620px){.christmas-cafe .christmas-trim::before{height:48px;background-size:226px 48px}.christmas-cafe .hero-inner{padding-top:54px}}
