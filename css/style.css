@@ -103,6 +103,12 @@
 .demo [lang]{color:var(--rust)}
 .project-actions{margin-top:24px}
 .project-copy p:not(.kicker){color:#5e4c3f}
+.story-source{margin:12px 0 0;font-size:13px;color:var(--muted)}
+.relay-project{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px 24px;margin-top:36px;padding-block:24px;border-top:1px solid var(--line)}
+.relay-copy{flex:1 1 360px}
+.relay-copy h3{font:700 clamp(25px,3vw,34px)/1.2 var(--serif);margin:6px 0}
+.relay-project .project-actions{margin-top:0}
+.relay-note{color:var(--muted);font-size:14px}
 .bookshelf-section{background:linear-gradient(#f1e6d5,#ebdac1)}
 .shelf-label{margin:24px 0 6px;font-size:10px;letter-spacing:.12em}
 .section-intro{margin-top:10px;color:var(--muted)}
@@ -136,6 +142,7 @@
 .chair-card:hover h3{color:var(--rust)}
 .community-note{margin-top:25px;padding:16px 22px;background:#f3ebde;color:#5b493c;font-size:14px}
 .community-note a{display:inline-block;margin-top:5px}
+.community-note a:not(:last-child){margin-inline-end:14px}
 .about-section{padding-top:0}
 .about-copy{max-width:710px;border-top:1px solid var(--line);padding-top:40px}
 .about-copy p:not(.kicker){font:21px/1.5 var(--serif)}
