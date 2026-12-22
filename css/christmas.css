@@ -11,3 +11,16 @@
 .christmas-cafe .christmas-note{display:inline-flex;align-items:center;gap:.6em;width:fit-content;margin:10px 0 0;padding:5px 11px;border:1px solid #f6d9a879;border-radius:999px;background:#233a31;color:#fff0d4;font:600 .76rem/1.35 system-ui,sans-serif;letter-spacing:.06em}
 .christmas-cafe .christmas-note span{color:#ffca76}
 @media(max-width:620px){.christmas-cafe .christmas-trim::before{height:48px;background-size:226px 48px}.christmas-cafe .hero-inner{padding-top:54px}}
+
+@media(prefers-reduced-motion:no-preference){
+  .christmas-cafe body:not(.quiet) .christmas-trim span{animation:christmas-glow 5s ease-in-out 1}
+  .christmas-cafe body:not(.quiet) .christmas-ornament.is-celebrating{transform-origin:50% 25%;animation:christmas-sway 3.2s ease-in-out 1}
+  .christmas-cafe body:not(.quiet) :is(#stories-title,#about-title) .christmas-ornament.is-celebrating{animation-name:christmas-wave}
+  .christmas-cafe body:not(.quiet) #origins-title .christmas-ornament.is-celebrating{animation-name:christmas-hop}
+  .christmas-cafe body:not(.quiet) #community-title .christmas-ornament.is-celebrating{animation-name:christmas-tree}
+}
+@keyframes christmas-glow{0%,100%{opacity:1}50%{opacity:.45}}
+@keyframes christmas-sway{0%,100%{transform:none}25%{transform:rotate(-12deg)}60%{transform:rotate(9deg)}}
+@keyframes christmas-wave{0%,100%{transform:none}25%,65%{transform:translateY(-4px) rotate(-8deg)}45%{transform:rotate(9deg)}}
+@keyframes christmas-hop{0%,100%{transform:none}28%{transform:translateY(-7px) rotate(7deg)}62%{transform:translateY(-4px) rotate(-4deg)}}
+@keyframes christmas-tree{0%,100%{filter:drop-shadow(0 2px 2px #36241626);transform:none}45%{filter:drop-shadow(0 0 9px #e5b75195);transform:scale(1.08)}}
