@@ -1,4 +1,7 @@
-.christmas-trim,.christmas-note{display:none}
+.christmas-trim,.christmas-note,.christmas-ornament{display:none}
+.christmas-cafe .christmas-ornament{display:inline-block;width:clamp(32px,5vw,56px);height:auto;aspect-ratio:1;vertical-align:middle;pointer-events:none;filter:drop-shadow(0 2px 2px #36241626)}
+.christmas-cafe #stories-title .christmas-ornament,.christmas-cafe #bookshelf-title .christmas-ornament{rotate:8deg}
+.christmas-cafe #origins-title .christmas-ornament,.christmas-cafe #projects-title .christmas-ornament{rotate:-8deg}
 .christmas-cafe .site-header{border-bottom-color:#82603155}
 .christmas-cafe .reading-progress-bar{background:#9b463d}
 .christmas-cafe .christmas-trim{display:block;pointer-events:none;position:absolute;inset:0;z-index:0;overflow:hidden}
