@@ -330,6 +330,18 @@
   // public DEV response; no author credentials, no partial page overwrites.
   const refreshMs = 5 * 60 * 1000;
   let loading = false, refreshed = 0, firstFetch = true;
+  function setStorySource(source) {
+    controls.dataset.source = source;
+    const note = get('story-source');
+    note.textContent = {
+      loading: 'Checking DEV for the latest stories…',
+      dev: 'Story index updated from DEV.',
+      snapshot: 'DEV is unavailable. Showing the bundled snapshot.',
+      'last-good': 'DEV is unavailable. Showing the last successful update.'
+    }[source];
+    note.hidden = false;
+  }
+  setStorySource('loading');
   async function refreshStories() {
     if (loading || document.hidden || Date.now() - refreshed < refreshMs) return;
     loading = true;
@@ -356,7 +368,8 @@
             avatar:a.user.profile_image_90?.startsWith('https://media2.dev.to/') ? a.user.profile_image_90 : undefined,
             published:Date.parse(a.published_at), minutes:a.reading_time_minutes,
             excerpt:pick?.excerpt || String(a.description || '').trim(),
-            image:a.cover_image?.startsWith('https://media2.dev.to/') ? a.cover_image : '',
+            image:pick?.image || (a.cover_image?.startsWith('https://media2.dev.to/') ? a.cover_image : ''),
+            imageAlt:pick?.imageAlt,
             event:pick?.event || 'story_carousel', featured:pick?.featured
           });
         }
@@ -380,9 +393,9 @@
       get('archive-open').textContent = 'Browse all '+slides.length+' stories';
       if (archive.open) search();
       firstFetch = false;
-      controls.dataset.source = 'dev';
+      setStorySource('dev');
     } catch {
-      controls.dataset.source = firstFetch ? 'snapshot' : 'last-good';
+      setStorySource(firstFetch ? 'snapshot' : 'last-good');
     } finally {
       clearTimeout(timeout); loading = false; refreshed = Date.now();
     }

@@ -8,7 +8,7 @@
   <title>The Third Cup — Coffee, Technology, and the Stories In Between</title>
   <link rel="icon" type="image/png" sizes="128x128" href="assets/favicon.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-  <link rel="stylesheet" href="css/style.css?v=804ddfe18c9a">
+  <link rel="stylesheet" href="css/style.css?v=419c11ed1ffa">
   <script>
     // Progressive enhancement: only enable motion when JS + IntersectionObserver
     // are available and the user has not asked for reduced motion.
@@ -106,6 +106,7 @@
             </div>
           </div>
         </div>
+        <p id="story-source" class="story-source" role="status" hidden></p>
         <dialog id="archive" aria-labelledby="archive-name">
           <form method="dialog"><h2 id="archive-name">The story index</h2><button aria-label="Close index">×</button></form>
           <input id="filter" type="search" aria-label="Search by title or author" placeholder="Search by title or author" autofocus>
@@ -181,6 +182,18 @@
           </div>
         </div>
       </div>
+      <article class="wrap relay-project" aria-labelledby="relay-title">
+        <div class="relay-copy">
+          <p class="kicker">Also from the workshop · Beta</p>
+          <h3 id="relay-title">Cup Relay</h3>
+          <p>Pick up your personal work on another DeepSeek Harness desktop. Share a short handoff without sharing an entire conversation or workspace.</p>
+          <p class="relay-note">Beta for DSH Desktop 0.3.0-rc.4. Windows installation has not yet been verified.</p>
+        </div>
+        <div class="project-actions">
+          <a class="btn" href="https://github.com/TheThirdCup/cup-relay/releases" data-umami-event="project_cup_relay_beta">Browse beta releases ↗</a>
+          <a class="text-link" href="https://github.com/TheThirdCup/cup-relay/blob/main/README.en.md#installation">Read the install guide ↗</a>
+        </div>
+      </article>
     </section>
 
     <!-- Bookshelf -->
@@ -292,6 +305,10 @@
           </a>
         </div>
         <div class="community-note">
+          <p>You don't need to join the organization to share a story, ask a question, or report a bug.</p>
+          <a class="text-link" href="https://github.com/orgs/TheThirdCup/discussions/3">Ask to join the organization ↗</a>
+          <a class="text-link" href="https://github.com/TheThirdCup/local-translator/issues">Report a Local Translator issue ↗</a>
+          <a class="text-link" href="https://github.com/TheThirdCup/cup-relay/issues">Report a Cup Relay issue ↗</a>
           <p>Story Seeds is public. Sharing isn't permission to publish, adapt, quote or identify you. We'll ask first.</p>
           <a class="text-link" href="https://github.com/orgs/TheThirdCup/discussions/2" target="_blank" rel="noopener noreferrer" data-umami-event="story_seeds_note">Read our story-sharing note →</a>
         </div>
@@ -337,7 +354,7 @@
   <script src="js/guests.js?v=211fb27ac0cc"></script>
   <script src="js/coffee.js?v=bffe53295da9"></script>
   <script src="js/library.js?v=dbe642b7821e"></script>
-  <script src="js/main.js?v=618d3be2462a"></script>
+  <script src="js/main.js?v=831654b6e40f"></script>
   <script src="js/release.js?v=f67af0b3e45b"></script>
 </body>
 </html>
