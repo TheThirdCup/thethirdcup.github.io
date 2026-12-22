@@ -1,5 +1,5 @@
 import {daysInMonth, zodiacFor} from './zodiac.mjs';
-import {makeCard} from './card.mjs?v=wishes-2';
+import {makeCard} from './card.mjs?v=lazy-png-1';
 import {drawWishes, wishThemes} from './wishes.mjs?v=wishes-2';
 
 const $ = id => document.getElementById(id);
@@ -144,7 +144,7 @@ form.addEventListener('submit', async event => {
   if (!dialog.open) dialog.showModal();
   $('reveal-scroll').scrollTop = 0;
   try {
-    const [{canvas, blob}] = await Promise.all([
+    const [{canvas, getPng}] = await Promise.all([
       makeCard(animal, nickname),
       reduceMotion.matches ? undefined : new Promise(resolve => setTimeout(resolve, 440)),
     ]);
@@ -152,7 +152,7 @@ form.addEventListener('submit', async event => {
     preview.width = canvas.width;
     preview.height = canvas.height;
     preview.getContext('2d').drawImage(canvas, 0, 0);
-    current = {blob, key: animal.key};
+    current = {getPng, key: animal.key};
     $('postcard').hidden = false;
     $('download').disabled = $('copy-image').disabled = false;
     $('status').textContent = 'Your postcard is ready.';
@@ -175,30 +175,50 @@ form.addEventListener('submit', async event => {
   }
 });
 
-$('download').addEventListener('click', () => {
-  if (!current) return;
+$('download').addEventListener('click', async () => {
+  const card = current;
+  if (!card) return;
   track('zodiac_download_click');
-  const link = document.createElement('a');
-  const url = URL.createObjectURL(current.blob);
-  link.href = url;
-  link.download = `third-cup-${current.key}-2027.png`;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 30_000);
-  $('status').textContent = 'PNG download started.';
+  const button = $('download');
+  button.disabled = true;
+  $('status').textContent = 'Preparing your PNG…';
+  try {
+    const blob = await card.getPng();
+    if (current !== card || !dialog.open) return;
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.href = url;
+    link.download = `third-cup-${card.key}-2027.png`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30_000);
+    $('status').textContent = 'PNG download started.';
+  } catch {
+    if (current === card && dialog.open) $('status').textContent = 'Couldn’t prepare the PNG. Try downloading again.';
+  } finally {
+    if (current === card && dialog.open) button.disabled = false;
+  }
 });
 
 $('copy-image').addEventListener('click', async () => {
-  if (!current) return;
+  const card = current;
+  if (!card) return;
   const serial = latest;
+  const button = $('copy-image');
+  button.disabled = true;
   try {
     if (!navigator.clipboard?.write || !globalThis.ClipboardItem) throw new Error('Image clipboard unavailable');
-    await navigator.clipboard.write([new ClipboardItem({'image/png': current.blob})]);
+    // Call write in the click handler; awaiting the PNG first can lose user activation.
+    const png = card.getPng();
+    png.catch(() => {});
+    await navigator.clipboard.write([new ClipboardItem({'image/png': png})]);
     track('zodiac_copy_image_success');
     if (serial === latest) $('status').textContent = 'Image copied. Paste it into a chat or post.';
   } catch {
     if (serial === latest) $('status').textContent = 'Image copying isn’t available here. Use Download PNG instead.';
+  } finally {
+    if (current === card && dialog.open) button.disabled = false;
   }
 });
 

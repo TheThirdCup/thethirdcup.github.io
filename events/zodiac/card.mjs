@@ -8,6 +8,19 @@ const ink = '#6e2923';
 const gold = '#a96e37';
 const serif = 'Georgia, "Noto Serif CJK SC", "Songti SC", "Noto Sans CJK SC", serif';
 const sans = 'system-ui, "Noto Sans CJK SC", "PingFang SC", sans-serif';
+const decodedImages = new Map();
+
+function loadImage(src) {
+  if (!decodedImages.has(src)) {
+    const image = new Image();
+    image.src = src;
+    decodedImages.set(src, image.decode().then(() => image).catch(error => {
+      decodedImages.delete(src);
+      throw error;
+    }));
+  }
+  return decodedImages.get(src);
+}
 
 function center(ctx, value, y, size, limit, family = serif, color = ink) {
   ctx.fillStyle = color;
@@ -37,11 +50,10 @@ export async function makeCard(animal, nickname) {
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas unavailable');
   const special = animal.key === 'goat';
-  const art = new Image();
-  art.src = cardArt(animal.key);
-  const logo = new Image();
-  logo.src = new URL('../../assets/logo.jpg', import.meta.url).href;
-  await Promise.all([art.decode(), logo.decode()]);
+  const [art, logo] = await Promise.all([
+    loadImage(cardArt(animal.key)),
+    loadImage(new URL('../../assets/logo.jpg', import.meta.url).href),
+  ]);
 
   const paper = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
   paper.addColorStop(0, special ? '#fff1cc' : '#fff4dc');
@@ -112,6 +124,13 @@ export async function makeCard(animal, nickname) {
     center(ctx, animal.wishesCn[i], end + 45, 40, 900, sans, text);
   });
   center(ctx, 'YEAR OF THE GOAT · 丁未羊年 · 2027', 1848, 29, 880, sans);
-  const blob = await new Promise((resolve, reject) => canvas.toBlob(value => value ? resolve(value) : reject(new Error('PNG unavailable')), 'image/png'));
-  return {canvas, blob};
+  let png;
+  return {canvas, getPng() {
+    return png ??= new Promise((resolve, reject) => {
+      canvas.toBlob(value => value ? resolve(value) : reject(new Error('PNG unavailable')), 'image/png');
+    }).catch(error => {
+      png = undefined;
+      throw error;
+    });
+  }};
 }
