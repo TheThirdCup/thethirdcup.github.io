@@ -25,14 +25,7 @@
   <link rel="stylesheet" href="css/library.css?v=92b6f911d606">
   <link rel="stylesheet" href="css/christmas.css?v=7f40d40fe038">
   <script src="js/christmas.js?v=3e6607a4f3d7"></script>
-  <script>
-    if (location.hostname === 'thethirdcup.github.io') {
-      const analytics = document.createElement('script');
-      analytics.src = 'https://cloud.umami.is/script.js';
-      analytics.dataset.websiteId = '5ee65ec0-00da-4eff-bb31-c3b1ecf6635d';
-      document.head.append(analytics);
-    }
-  </script>
+  <script defer src="js/analytics.js?v=ad949cb05893"></script>
 </head>
 <body>
   <div class="reading-progress" aria-hidden="true"><span class="reading-progress-bar"></span></div>
@@ -76,7 +69,7 @@
             <a class="btn btn-ghost" href="#stories" data-umami-event="hero_read_stories">Read a Story</a>
             <a class="btn btn-ghost" href="#community" data-umami-event="hero_join_conversation">Pull Up a Chair</a>
           </div>
-          <a class="hero-event" href="events/zodiac/">
+          <a class="hero-event" href="events/zodiac/" data-umami-event="zodiac_home_hero_open">
             <img src="events/zodiac/tiles/goat.png" width="64" height="64" alt="">
             <span><span class="event-tag">Lunar New Year 2027</span><strong>Find your Chinese zodiac animal</strong></span>
             <span class="event-arrow" aria-hidden="true">→</span>
@@ -98,7 +91,7 @@
           <p class="event-tag">Featured event · Lunar New Year 2027</p>
           <h2 id="featured-event-title">What’s your Chinese zodiac animal?</h2>
           <p>Find your animal and make a bilingual New Year postcard to keep or share.</p>
-          <div class="community-event-links"><a class="btn" href="events/zodiac/">Make my postcard <span aria-hidden="true">→</span></a><a class="text-link" href="events/">All community events</a></div>
+          <div class="community-event-links"><a class="btn" href="events/zodiac/" data-umami-event="zodiac_home_featured_open">Make my postcard <span aria-hidden="true">→</span></a><a class="text-link" href="events/" data-umami-event="events_home_featured_list">All community events</a></div>
         </div>
       </div>
     </section>

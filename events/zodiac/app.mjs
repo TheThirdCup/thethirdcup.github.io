@@ -72,9 +72,19 @@ function error(message, input) {
   input.setAttribute('aria-describedby', 'error');
   input.focus();
 }
+// Send event names only. No form inputs, result or postcard contents.
+function track(name) {
+  try {
+    globalThis.umami?.track(name)?.catch?.(() => {});
+  } catch {
+    // A blocked or unavailable analytics script must not interrupt the activity.
+  }
+}
+
 form.addEventListener('input', clearError);
 form.addEventListener('submit', async event => {
   event.preventDefault();
+  track('zodiac_find_submit');
   clearError();
   const [yearText, monthText, dayText] = fields.map(field => field.value.trim());
   const [year, month, day] = [yearText, monthText, dayText].map(Number);
@@ -156,7 +166,10 @@ form.addEventListener('submit', async event => {
       $('reveal-loading').hidden = true;
       $('reveal-content').hidden = $('reveal-actions').hidden = false;
       lastDraw.set(animal.key, animal);
-      if (current) celebrate(special);
+      if (current) {
+        track('zodiac_card_generated');
+        celebrate(special);
+      }
       requestAnimationFrame(() => { if (serial === latest && dialog.open && !$('status').textContent) $('status').textContent = status; });
     }
   }
@@ -164,6 +177,7 @@ form.addEventListener('submit', async event => {
 
 $('download').addEventListener('click', () => {
   if (!current) return;
+  track('zodiac_download_click');
   const link = document.createElement('a');
   const url = URL.createObjectURL(current.blob);
   link.href = url;
@@ -181,6 +195,7 @@ $('copy-image').addEventListener('click', async () => {
   try {
     if (!navigator.clipboard?.write || !globalThis.ClipboardItem) throw new Error('Image clipboard unavailable');
     await navigator.clipboard.write([new ClipboardItem({'image/png': current.blob})]);
+    track('zodiac_copy_image_success');
     if (serial === latest) $('status').textContent = 'Image copied. Paste it into a chat or post.';
   } catch {
     if (serial === latest) $('status').textContent = 'Image copying isn’t available here. Use Download PNG instead.';
@@ -192,6 +207,7 @@ $('copy-wish').addEventListener('click', async () => {
   const manual = $('manual-wish');
   try {
     await navigator.clipboard.writeText(wishText);
+    track('zodiac_copy_wish_success');
     if (serial !== latest) return;
     manual.hidden = true;
     $('status').textContent = 'Wish copied.';
