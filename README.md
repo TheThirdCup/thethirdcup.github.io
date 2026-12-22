@@ -4,13 +4,14 @@ The official website for the [The Third Cup](https://github.com/TheThirdCup) com
 
 ## About
 
-A small, static, single-page website. It is built with plain HTML, CSS, and JavaScript — no frameworks, no build step, no backend, and no external services that require API keys.
+A small, static website with a single-page homepage and a community events section. It is built with plain HTML, CSS, and JavaScript — no frameworks, no build step, no backend, and no external services that require API keys.
 
 ## Project structure
 
 ```
 .
 ├── index.html          # Single-page site: hero, about, stories, projects, community, contribute
+├── events/             # Community events landing page and Zodiac 2027 activity
 ├── css/
 │   └── style.css       # All styles, including responsive layout and the color palette
 ├── js/
@@ -28,12 +29,14 @@ Content is organized by section in `index.html`, making it straightforward to sp
 
 ## Local preview
 
-Open `index.html` directly in a browser, or serve the folder locally:
+Serve the folder locally to preview both the homepage and the events (the zodiac page uses browser modules):
 
 ```bash
 python3 -m http.server 8000
 # then visit http://localhost:8000
 ```
+
+The Lunar New Year activity is at `/events/zodiac/`. Its 1901–2027 Gregorian cutoffs use the [Hong Kong Observatory conversion tables](https://www.hko.gov.hk/en/gts/time/calendar/conversion.htm). Date input and PNG generation stay in the tab; image copying requires browser clipboard support in a secure context (HTTPS or localhost). Run `node --test scripts/zodiac.test.mjs` for calendar and artwork coverage checks.
 
 ## Deployment
 

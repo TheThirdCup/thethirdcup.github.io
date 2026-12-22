@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Find your Chinese zodiac animal and make a personalized 2027 Lunar New Year card at The Third Cup.">
+  <meta name="theme-color" content="#f8ecd7">
+  <title>What’s Your Chinese Zodiac? · The Third Cup</title>
+  <link rel="icon" href="../../assets/favicon.png">
+  <link rel="stylesheet" href="style.css?v=readable-1">
+  <script type="module" src="app.mjs?v=wishes-2"></script>
+</head>
+<body>
+  <header class="masthead wrap"><a class="brand" href="../../"><img src="../../assets/logo.jpg" alt="" width="36" height="36">The Third Cup</a><a href="../">← Community events</a></header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <p class="eyebrow">A Lunar New Year postcard · 2027</p>
+        <h1 id="page-title">What’s your<br><em>Chinese zodiac?</em></h1>
+        <p>Twelve animals, twelve New Year wishes. Find the animal that goes with your birthday and take home a postcard from the café.</p>
+        <p class="hero-date"><span lang="zh-Hans">丁未羊年</span> <span aria-hidden="true">·</span> Year of the Goat begins February 6, 2027</p>
+      </div>
+      <figure class="hero-art"><img src="tiles/goat.png" width="380" height="338" alt="A white goat in warm sunlight beside the Chinese character 羊"></figure>
+    </section>
+
+    <section class="panel finder" aria-labelledby="finder-heading">
+      <div><p class="eyebrow">01 / Find your animal</p><h2 id="finder-heading">Start with your birthday</h2><p>The zodiac changes at Chinese New Year, not on January 1. Enter your birthday as it appears on the regular calendar.</p></div>
+      <div>
+        <noscript><p>This activity needs JavaScript to calculate your sign and make a card. Your entries are never sent to a server.</p></noscript>
+        <form id="finder" hidden novalidate autocomplete="off" aria-describedby="privacy">
+          <label for="nickname">Nickname <small>optional · printed on your card</small></label>
+          <input id="nickname" type="text" maxlength="48" dir="auto" placeholder="e.g. Alex">
+          <fieldset aria-describedby="date-help"><legend>Date of birth</legend>
+            <p id="date-help" class="fine date-help">Type your date or choose it from the calendar.</p>
+            <div class="date-fields date-entry">
+              <label for="year">Year<input id="year" type="text" inputmode="numeric" maxlength="4" placeholder="YYYY" autocomplete="bday-year" required></label>
+              <label for="month">Month<input id="month" type="text" inputmode="numeric" maxlength="2" placeholder="MM" autocomplete="bday-month" required></label>
+              <label for="day">Day<input id="day" type="text" inputmode="numeric" maxlength="2" placeholder="DD" autocomplete="bday-day" required></label>
+            </div>
+            <details id="calendar-option" class="date-calendar" hidden>
+              <summary>Choose from calendar</summary>
+              <input id="calendar" type="date" min="1901-01-01" max="2027-12-31" aria-label="Choose a birth date from the calendar">
+            </details>
+          </fieldset>
+          <p id="error" class="error" role="alert" hidden></p>
+          <button type="submit" class="button" aria-haspopup="dialog">Reveal my zodiac <span aria-hidden="true">→</span></button>
+          <p class="fine" id="privacy">Your entries stay in this browser tab. Your birth date never appears on the card.</p>
+        </form>
+      </div>
+    </section>
+
+    <dialog id="result" class="reveal-dialog" aria-labelledby="dialog-title">
+      <header class="reveal-header">
+        <h2 id="dialog-title">Your New Year postcard</h2>
+        <button id="close-result" class="reveal-close" type="button" aria-label="Close postcard" autofocus>×</button>
+      </header>
+      <div id="reveal-scroll" class="reveal-scroll">
+        <div id="reveal-loading" class="reveal-loading" role="status" hidden>
+          <span class="loading-seal" lang="zh-Hans" aria-hidden="true">福</span>
+          <p>Making your New Year postcard…</p>
+        </div>
+        <div id="reveal-content" class="reveal-content" hidden>
+          <figure id="postcard" class="postcard"><canvas id="card" width="1080" height="1920" role="img" aria-label="Your illustrated zodiac postcard"></canvas><figcaption id="card-caption"></figcaption></figure>
+          <div class="result-copy">
+            <p id="result-kicker" class="eyebrow">02 / Your animal</p>
+            <h3 id="result-heading"><span id="animal-han" lang="zh-Hans"></span> <span id="animal-name"></span></h3>
+            <blockquote class="card-wish"><p id="card-wish-en"></p><p id="card-wish-cn" lang="zh-Hans"></p></blockquote>
+            <p id="animal-description"></p>
+            <p id="boundary-note" class="fine" hidden></p>
+            <h4>Three wishes for 2027 · <span lang="zh-Hans">新年三愿</span></h4>
+            <dl id="wishes" class="wishes"></dl>
+            <p class="fine">Festive wishes inspired by folklore, not predictions.</p>
+          </div>
+        </div>
+        <div id="celebration" class="celebration" aria-hidden="true"></div>
+      </div>
+      <footer id="reveal-actions" class="reveal-actions" hidden>
+        <div class="actions"><button id="download" class="button" type="button" disabled>Download PNG</button><button id="copy-image" class="button secondary" type="button" disabled>Copy image</button></div>
+        <button id="copy-wish" class="quiet" type="button">Copy wish</button>
+        <p id="status" class="fine status" role="status" aria-live="polite"></p>
+        <textarea id="manual-wish" aria-label="Wish to copy manually" readonly hidden></textarea>
+      </footer>
+    </dialog>
+
+    <details class="note">
+      <summary>How do we count? And why “Goat”?</summary>
+      <p>We use the first day of the first lunar month (Chinese New Year), not the solar term Start of Spring. For example, February 5, 2027 is still in the Year of the Horse; February 6 is the first day of the Year of the Goat. This activity supports Gregorian dates from 1901 through 2027.</p>
+      <p>The character <span lang="zh-Hans">羊</span> can refer to a goat or a sheep. You’ll see both translations for the same zodiac animal.</p>
+      <p><a href="https://www.hko.gov.hk/en/gts/time/conversion.htm">Calendar reference: Hong Kong Observatory ↗</a></p>
+    </details>
+  </main>
+  <footer class="wrap footer"><a href="../../#community">Pull up a chair at The Third Cup</a><span lang="zh-Hans">新春快乐</span></footer>
+</body>
+</html>
