@@ -6,17 +6,20 @@
 .christmas-cafe #writers .portrait{overflow:visible}
 .christmas-cafe #writers .portrait img{border-radius:inherit}
 .christmas-cafe #writers .portrait::after{content:"";position:absolute;z-index:1;pointer-events:none;inline-size:72%;aspect-ratio:64/46;inset-block-start:-26%;inset-inline-start:-8%;background:url('../assets/christmas-santa-hat.svg') center/contain no-repeat;rotate:-13deg;filter:drop-shadow(0 1px 2px #36241655)}
-.christmas-cafe{--christmas-trim-height:36px;scroll-padding-top:calc(var(--head) + var(--christmas-trim-height))}
+.christmas-cafe{--christmas-trim-height:29px;scroll-padding-top:calc(var(--head) + var(--christmas-trim-height))}
 .christmas-cafe .reading-progress-bar{background:#9b463d}
-.christmas-cafe .christmas-trim{display:block;pointer-events:none;position:relative;height:var(--christmas-trim-height);overflow:hidden;background:linear-gradient(180deg,#533726,#30241c)}
-.christmas-cafe .christmas-trim span{position:absolute;inset:0;background:url('../assets/christmas-lights.svg') repeat-x center top/auto 100%}
+.christmas-cafe .christmas-trim{display:block;pointer-events:none;position:absolute;inset:100% 0 auto;height:var(--christmas-trim-height)}
+.christmas-cafe .christmas-trim::before,.christmas-cafe .christmas-trim span{content:"";position:absolute;top:0;width:140px;height:100%;background:url('../assets/christmas-corner-lights.svg') center top/contain no-repeat;filter:drop-shadow(0 1px 1px #301c174d)}
+.christmas-cafe .christmas-trim::before{left:clamp(12px,4vw,60px)}
+.christmas-cafe .christmas-trim span{right:clamp(12px,4vw,60px)}
+.christmas-cafe .site-header:has(.site-nav.open) .christmas-trim{visibility:hidden}
 .christmas-cafe .hero-inner{z-index:1}
 .christmas-cafe .christmas-note{display:inline-flex;align-items:center;gap:.6em;width:fit-content;margin:10px 0 0;padding:5px 11px;border:1px solid #f6d9a879;border-radius:999px;background:#233a31;color:#fff0d4;font:600 .76rem/1.35 system-ui,sans-serif;letter-spacing:.06em}
 .christmas-cafe .christmas-note span{color:#ffca76}
-@media(max-width:620px){.christmas-cafe{--christmas-trim-height:28px}.christmas-cafe .hero-inner{padding-top:54px}}
+@media(max-width:620px){.christmas-cafe{--christmas-trim-height:22px}.christmas-cafe .christmas-trim::before{display:none}.christmas-cafe .christmas-trim span{width:106px}.christmas-cafe .hero-inner{padding-top:54px}}
 
 @media(prefers-reduced-motion:no-preference){
-  .christmas-cafe body:not(.quiet) .christmas-trim span{animation:christmas-glow 5s ease-in-out 1}
+  .christmas-cafe body:not(.quiet) .christmas-trim::before,.christmas-cafe body:not(.quiet) .christmas-trim span{animation:christmas-glow 5s ease-in-out 1}
   .christmas-cafe body:not(.quiet) .christmas-ornament.is-celebrating{transform-origin:50% 25%;animation:christmas-sway 3.2s ease-in-out 1}
   .christmas-cafe body:not(.quiet) :is(#stories-title,#about-title) .christmas-ornament.is-celebrating{animation-name:christmas-wave}
   .christmas-cafe body:not(.quiet) #origins-title .christmas-ornament.is-celebrating{animation-name:christmas-hop}
