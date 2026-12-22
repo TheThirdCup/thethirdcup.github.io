@@ -6,7 +6,8 @@
 .christmas-cafe #writers a{padding-block-start:31px}
 .christmas-cafe #writers .portrait{overflow:visible}
 .christmas-cafe #writers .portrait img{border-radius:inherit}
-.christmas-cafe #writers .portrait::after{content:"";position:absolute;z-index:1;pointer-events:none;inline-size:62%;aspect-ratio:64/38;inset-block-end:100%;inset-inline:0;margin-inline:auto;background:url('../assets/christmas-santa-hat.svg?v=2') center/contain no-repeat;filter:drop-shadow(0 1px 1px #36241636)}
+.christmas-cafe #writers .portrait::after{content:"";position:absolute;z-index:1;pointer-events:none;inline-size:62%;aspect-ratio:64/38;inset-block-end:100%;inset-inline:0;margin-inline:auto;background:url('../assets/christmas-santa-hat.svg?v=3') center/contain no-repeat;filter:drop-shadow(0 1px 1px #36241636)}
+.christmas-cafe #writers li:nth-child(even) .portrait::after{scale:-1 1}
 @media(max-width:630px){.christmas-cafe #writers a{padding-block-start:19px}}
 .christmas-cafe{--christmas-strand-width:clamp(172px,18vw,220px);--christmas-trim-height:calc(var(--christmas-strand-width) * 33 / 160);scroll-padding-top:calc(var(--head) + var(--christmas-trim-height))}
 .christmas-cafe .reading-progress-bar{background:#9b463d}
