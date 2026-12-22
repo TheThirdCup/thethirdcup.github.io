@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Find your Chinese zodiac animal and make a personalized 2027 Lunar New Year card at The Third Cup.">
   <meta name="theme-color" content="#f8ecd7">
-  <title>What’s Your Chinese Zodiac? · The Third Cup</title>
+  <title>What’s Your Chinese Zodiac Animal? · The Third Cup</title>
   <link rel="icon" href="../../assets/favicon.png">
   <link rel="stylesheet" href="style.css?v=readable-1">
-  <script type="module" src="app.mjs?v=wishes-2"></script>
+  <script type="module" src="app.mjs?v=animal-copy-1"></script>
 </head>
 <body>
   <header class="masthead wrap"><a class="brand" href="../../"><img src="../../assets/logo.jpg" alt="" width="36" height="36">The Third Cup</a><a href="../">← Community events</a></header>
@@ -16,17 +16,17 @@
     <section class="hero" aria-labelledby="page-title">
       <div class="hero-copy">
         <p class="eyebrow">A Lunar New Year postcard · 2027</p>
-        <h1 id="page-title">What’s your<br><em>Chinese zodiac?</em></h1>
-        <p>Twelve animals, twelve New Year wishes. Find the animal that goes with your birthday and take home a postcard from the café.</p>
+        <h1 id="page-title">What’s your<br><em>Chinese zodiac animal?</em></h1>
+        <p>The Chinese zodiac matches each lunar year with one of twelve animals. Find yours and take home a New Year postcard from the café.</p>
         <p class="hero-date"><span lang="zh-Hans">丁未羊年</span> <span aria-hidden="true">·</span> Year of the Goat begins February 6, 2027</p>
       </div>
       <figure class="hero-art"><img src="tiles/goat.png" width="380" height="338" alt="A white goat in warm sunlight beside the Chinese character 羊"></figure>
     </section>
 
     <section class="panel finder" aria-labelledby="finder-heading">
-      <div><p class="eyebrow">01 / Find your animal</p><h2 id="finder-heading">Start with your birthday</h2><p>The zodiac changes at Chinese New Year, not on January 1. Enter your birthday as it appears on the regular calendar.</p></div>
+      <div><p class="eyebrow">01 / Find your animal</p><h2 id="finder-heading">Start with your birthday</h2><p>The animal changes at Chinese New Year, not on January 1. Enter your birthday as it appears on the regular calendar.</p></div>
       <div>
-        <noscript><p>This activity needs JavaScript to calculate your sign and make a card. Your entries are never sent to a server.</p></noscript>
+        <noscript><p>This activity needs JavaScript to find your animal and make a card. Your entries are never sent to a server.</p></noscript>
         <form id="finder" hidden novalidate autocomplete="off" aria-describedby="privacy">
           <label for="nickname">Nickname <small>optional · printed on your card</small></label>
           <input id="nickname" type="text" maxlength="48" dir="auto" placeholder="e.g. Alex">
@@ -43,7 +43,7 @@
             </details>
           </fieldset>
           <p id="error" class="error" role="alert" hidden></p>
-          <button type="submit" class="button" aria-haspopup="dialog">Reveal my zodiac <span aria-hidden="true">→</span></button>
+          <button type="submit" class="button" aria-haspopup="dialog">Find my animal <span aria-hidden="true">→</span></button>
           <p class="fine" id="privacy">Your entries stay in this browser tab. Your birth date never appears on the card.</p>
         </form>
       </div>
@@ -64,6 +64,7 @@
           <div class="result-copy">
             <p id="result-kicker" class="eyebrow">02 / Your animal</p>
             <h3 id="result-heading"><span id="animal-han" lang="zh-Hans"></span> <span id="animal-name"></span></h3>
+            <p id="animal-birth-year"></p>
             <blockquote class="card-wish"><p id="card-wish-en"></p><p id="card-wish-cn" lang="zh-Hans"></p></blockquote>
             <p id="animal-description"></p>
             <p id="boundary-note" class="fine" hidden></p>

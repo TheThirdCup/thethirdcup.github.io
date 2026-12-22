@@ -101,12 +101,13 @@ form.addEventListener('submit', async event => {
   $('result-kicker').textContent = special ? '02 / It’s your zodiac year!' : '02 / Your animal';
   $('animal-han').textContent = animal.han;
   $('animal-name').textContent = animal.name;
+  $('animal-birth-year').textContent = `You were born in the Year of the ${animal.name}.`;
   $('animal-description').textContent = animal.description;
   const boundary = $('boundary-note');
   boundary.hidden = +month > 2;
   if (!boundary.hidden) {
     const date = months.format(new Date(Date.UTC(+year, Math.floor(newYear / 100) - 1, newYear % 100)));
-    boundary.textContent = `Chinese New Year began on ${date} in ${year}. Your birthday ${previousYear ? 'falls before it, so your sign comes from the previous lunar year' : 'falls on or after it, so your sign comes from the new lunar year'}.`;
+    boundary.textContent = `Chinese New Year began on ${date} in ${year}. Your birthday ${previousYear ? 'falls before it, so your animal comes from the previous lunar year' : 'falls on or after it, so your animal comes from the new lunar year'}.`;
   }
   $('wishes').replaceChildren(...animal.wishes.map((wish, i) => {
     const row = document.createElement('div');
