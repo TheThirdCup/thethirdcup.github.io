@@ -41,53 +41,54 @@
 #tc-reading-card a:hover {color:var(--green)}
 #tc-reading-card .tc-pair {border-top:1px dashed #bca584;margin-top:18px;padding-top:18px}
 
-/* The hinges and keyboard sit outside the display, within the column. */
+/* A worn charcoal notebook, not a separate terminal box. */
 .origins figure.tc-notebook {
-  width:92%;max-width:560px;min-width:0;margin:0 auto 68px;position:relative;
-  padding:10px clamp(10px,1.4vw,18px) 20px;
-  background:linear-gradient(128deg,#786e5d,#514f46 32%,#3a3932 80%,#5b594d);
-  border:1px solid #a8a088;border-radius:15px 15px 7px 7px;
-  box-shadow:inset 0 2px #ece1bb45,inset 0 -5px #17171291,0 14px 28px #07141170;
+  width:94%;max-width:530px;min-width:0;margin:0 auto 30px;position:relative;
+  padding:8px 9px 10px;
+  background:linear-gradient(150deg,#5a5144,#352f28 32%,#26241f 80%,#413a31);
+  border:1px solid #8a7966;border-radius:13px 13px 5px 5px;
+  box-shadow:inset 0 1px #e5cda443,0 15px 22px -11px #100e0c9e;
   font:14px/1.5 ui-monospace,'Courier New',monospace;
 }
 .tc-notebook figcaption,.tc-notebook .tc-status,.tc-notebook .tc-keys {display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
-.origins .tc-notebook figcaption {margin:0 5px 9px;color:#f5e6c6;font:600 11px/1.4 monospace;letter-spacing:.11em}
-.tc-notebook figcaption span::after {content:'';display:inline-block;width:6px;height:6px;border-radius:50%;margin-left:10px;background:#f4b661;box-shadow:0 0 6px #ffc057}
-.tc-notebook.tc-awake figcaption span::after {background:#afffa6;box-shadow:0 0 7px #8cff93}
+.origins .tc-notebook figcaption {margin:0 4px 6px;color:#d9c8af;font:600 11px/1.4 monospace;letter-spacing:.1em}
+.tc-notebook figcaption span::after {content:'';display:inline-block;width:5px;height:5px;border-radius:50%;margin-inline-start:8px;background:#efb36c;box-shadow:0 0 6px #efb36c70}
+.tc-notebook.tc-awake figcaption span::after {background:#b6d9ad;box-shadow:0 0 6px #b6d9ad65}
 .tc-notebook .tc-screen {
-  display:grid;min-height:294px;padding:clamp(12px,2vw,22px);
-  color:#c4f4c2;border-radius:8px;border:3px solid #262720;
-  box-shadow:0 1px #aaa58b,inset 0 0 25px #0009;
-  background:repeating-linear-gradient(0deg,transparent 0 2px,#040e0d30 2px 3px),radial-gradient(ellipse at 45% 38%,#1e4235,#0b201c 88%);
+  display:grid;min-height:clamp(116px,15vw,172px);padding:clamp(13px,2.2vw,23px);
+  color:#cce1c8;border-radius:6px;border:1px solid #171714;
+  box-shadow:inset 0 0 18px #090b0a9e,0 1px #907c5c45;
+  background:radial-gradient(ellipse at 25% -30%,#51453665,transparent 70%),linear-gradient(150deg,#232823,#1b1c19);
 }
-.tc-notebook button {background:none;border:1px solid #a9d6af78;border-radius:4px;padding:6px 9px;min-height:44px;font-size:13px}
-.tc-notebook button:hover,.tc-notebook button:focus-visible {background:#d1ffca1f;border-color:currentColor}
-.tc-notebook .tc-wake {place-self:center;padding:14px 20px;font-size:15px}
-.tc-notebook .tc-wake span {display:block;font-size:28px;line-height:1.4}
+.tc-notebook.tc-awake .tc-screen {
+  background:radial-gradient(ellipse at 25% 0%,#2f4034,#1a2420 80%);
+}
+.tc-notebook button {background:none;border:1px solid #a9d6af64;border-radius:7px;padding:6px 11px;min-height:44px;font-size:13px}
+.tc-notebook button:hover,.tc-notebook button:focus-visible {background:#d1ffca16;border-color:currentColor}
+.tc-notebook .tc-wake:not([hidden]) {place-self:center;display:inline-flex;align-items:center;gap:9px;padding-inline:14px;color:#f0dec1;border-color:#968265;background:#39342c80}
+.tc-notebook .tc-wake span {font-size:17px;line-height:1;color:#e8ae6b}
 #tc-console:not([hidden]) {display:flex;flex-direction:column}
 .tc-notebook .tc-status {color:#9dc49d;font-size:12px;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid #8fc79a44;padding-bottom:9px}
-.origins .tc-notebook blockquote {font:inherit;line-height:1.5;margin:16px 0;white-space:pre-wrap;min-height:10.5em;overflow-wrap:anywhere;text-shadow:0 0 6px #b6ffa03b}
+.origins .tc-notebook blockquote {font:inherit;line-height:1.62;margin:14px 0;white-space:pre-wrap;min-height:10.5em;overflow-wrap:anywhere;color:#d1e8cf}
 .tc-notebook blockquote span::after {content:attr(data-rest)}
 .tc-notebook blockquote span::before {content:'';position:absolute;visibility:visible;background:currentColor;width:.55em;height:1em;margin-top:.22em}
 .tc-notebook .tc-keys {margin-top:auto;justify-content:flex-end}
 .origins .tc-notebook .tc-keys a {margin-right:auto;padding:12px 0;text-decoration:underline;text-underline-offset:4px}
 .tc-notebook .tc-deck {
-  position:absolute;left:-4%;bottom:-57px;width:108%;height:56px;pointer-events:none;
-  background:linear-gradient(#24251f 0 8%,#88816c 9%,#686457 60%,#918974 78%,#49483c 81% 94%,#22241d 95%);
-  clip-path:polygon(4% 0,96% 0,100% 80%,99% 100%,1% 100%,0 80%);
+  position:absolute;left:-2%;bottom:-12px;width:104%;height:12px;pointer-events:none;
+  background:linear-gradient(#998a74,#6b5d4f 48%,#39332b 65%,#26251f);
+  clip-path:polygon(2% 0,98% 0,100% 75%,97% 100%,3% 100%,0 75%);
 }
 .tc-notebook .tc-deck::before {
-  content:'';position:absolute;inset:8px 9% 24px;transform:perspective(100px) rotateX(16deg);
-  background:repeating-linear-gradient(90deg,transparent 0 calc(6.25% - 2px),#716d5d 0 6.25%),repeating-linear-gradient(#282922 0 4px,#48473c 4px 5px,#837b67 5px 6px);
+  content:'';position:absolute;inset:0 41% auto;height:3px;border-radius:0 0 6px 6px;
+  background:#292620;box-shadow:0 1px #b39c7d80;
 }
-.tc-notebook .tc-deck::after {content:'';position:absolute;inset:34px 40% 13px;border:1px solid #524e42;border-radius:2px;box-shadow:0 1px #b5a785}
 
 @media (max-width:640px) {
   .origins figure.tc-notebook {width:96%}
   .tc-notebook .tc-deck {left:-2%;width:104%}
   .origins .tc-notebook .tc-keys a {flex-basis:100%}
   .tc-notebook .tc-keys {justify-content:space-between}
-  .tc-notebook .tc-screen {min-height:360px}
 }
 @media (prefers-reduced-motion:no-preference) {
   body:not(.quiet) #bookshelf .book-cover {transition:transform .32s ease,box-shadow .32s ease}
