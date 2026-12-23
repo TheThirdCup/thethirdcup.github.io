@@ -109,6 +109,11 @@
 .project-actions{margin-top:24px}
 .project-copy p:not(.kicker){color:#5e4c3f}
 .story-source{margin:12px 0 0;font-size:13px;color:var(--muted)}
+.story-picks{margin-block:22px;padding-block:16px;border-block:1px solid var(--line)}
+.story-picks h3{font-size:20px;color:var(--green)}
+.story-picks ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px 24px;margin:10px 0 0;padding:0;list-style:none}
+.story-picks a{font-weight:650;color:var(--rust);text-decoration:underline;text-underline-offset:3px}
+.story-picks p{color:var(--muted);font-size:14px;margin-top:4px}
 .relay-project{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px 24px;margin-top:36px;padding-block:24px;border-top:1px solid var(--line)}
 .relay-copy{flex:1 1 360px}
 .relay-copy h3{font:700 clamp(25px,3vw,34px)/1.2 var(--serif);margin:6px 0}

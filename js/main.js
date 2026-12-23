@@ -9,8 +9,8 @@
     link.setAttribute('rel', 'noopener noreferrer');
   });
 
-  // Render stories from the data file. Cards are optional enhancement — if
-  // this script or the data file is missing, the DEV link is still available.
+  // Render the interactive story index over the static HTML reading picks.
+  // The static links and excerpts stay readable if JavaScript is unavailable.
   var stories = window.TTC_STORIES || [];
   var featuredHost = document.getElementById('stories-featured');
   var secondaryHost = document.getElementById('stories-secondary');
