@@ -85,16 +85,17 @@
         </button>
         <div id="tc-console" hidden>
           <div class="tc-status">${label('audit')} <span></span></div>
-           <blockquote tabindex="0" aria-label="${label('transcript')}"></blockquote>
+           <div class="tc-transcript"><blockquote tabindex="0" aria-label="${label('transcript')}"></blockquote></div>
           <div class="sr-only" role="status" aria-atomic="true"></div>
           <div class="tc-keys">
-            <button type="button" class="tc-next">${label('next')}</button>
-            <button type="button" class="tc-close">${label('close')}</button>
+             <button type="button" class="tc-next"><span aria-hidden="true">→</span> <span>${label('nextShort')}</span></button>
+             <button type="button" class="tc-close" aria-label="${label('close')}"><span aria-hidden="true">×</span> ${label('closeShort')}</button>
           </div>
         </div>
       </div>
       <div class="tc-deck" aria-hidden="true"></div>`;
-    source.textContent = t('library.source');
+    source.textContent = t('library.sourceShort');
+    source.setAttribute('aria-label',t('library.source'));
     machine.querySelector('.tc-keys').prepend(source);
     const wake = machine.querySelector('.tc-wake');
     const panel = machine.querySelector('#tc-console');
@@ -103,6 +104,11 @@
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     let page = 0;
     let timer;
+    function updateOverflow() {
+      output.parentElement.classList.toggle('tc-more',output.scrollHeight-output.clientHeight-output.scrollTop>2);
+    }
+    output.addEventListener('scroll',updateOverflow,{passive:true});
+    if(typeof ResizeObserver==='function')new ResizeObserver(updateOverflow).observe(output);
 
     function show(index) {
       clearTimeout(timer);
@@ -112,11 +118,13 @@
       const count = `0${page + 1} / 02`;
       panel.querySelector('.tc-status span').textContent = count;
       panel.querySelector('[role="status"]').textContent = `${count}. ${text}`;
-      next.textContent = t(page?'library.first':'library.next');
+      next.setAttribute('aria-label',t(page?'library.first':'library.next'));
+      next.firstElementChild.textContent = page ? '↶' : '→';
+      next.lastElementChild.textContent = t(page?'library.firstShort':'library.nextShort');
       // Keep the final line breaks in the layout so the keys never move while typing.
       const typed = document.createTextNode('');
       const remaining = document.createElement('span');
-      remaining.style.visibility = 'hidden';
+      remaining.className = 'tc-remaining';
       output.replaceChildren(typed, remaining);
       let position = 0;
       function type() {
@@ -126,6 +134,7 @@
         if (position < text.length) timer = setTimeout(type, 24);
       }
       type();
+      updateOverflow();
     }
 
     function closeLid() {

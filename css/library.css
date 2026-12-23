@@ -66,11 +66,16 @@
 .tc-notebook .tc-wake span {font-size:16px;line-height:1;color:#82ea98}
 #tc-console:not([hidden]) {display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;gap:3px}
 .tc-notebook .tc-status {color:#80cd91;font-size:10px;letter-spacing:.055em;text-transform:uppercase;border-bottom:1px solid #75d68b4d;padding-bottom:4px}
-.origins .tc-notebook blockquote {font-size:12px;line-height:1.4;margin:0;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#518361 transparent;white-space:pre-wrap;overflow-wrap:anywhere;color:#a7ffb6}
-.tc-notebook blockquote span::after {content:attr(data-rest)}
-.tc-notebook blockquote span::before {content:'';position:absolute;visibility:visible;background:currentColor;width:.55em;height:1em;margin-top:.22em}
-.tc-notebook .tc-keys {gap:4px 6px;justify-content:flex-end}
-.origins .tc-notebook .tc-keys a {margin:0 auto 0 0;padding:5px 0;color:#9bf7aa;font-size:11px;text-decoration:underline;text-underline-offset:2px}
+.tc-notebook .tc-transcript{position:relative;min-height:0}
+.origins .tc-notebook blockquote {font-size:12px;line-height:1.4;margin:0;height:100%;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#518361 transparent;white-space:pre-wrap;overflow-wrap:anywhere;color:#a7ffb6}
+.tc-notebook .tc-transcript.tc-more::after{content:'';position:absolute;inset:auto 0 0;height:12px;background:linear-gradient(transparent,#020503e6);pointer-events:none}
+.tc-notebook .tc-remaining{position:relative;visibility:hidden}
+.tc-notebook .tc-remaining::after {content:attr(data-rest)}
+.tc-notebook .tc-remaining::before {content:'';position:absolute;inset-inline-start:0;top:.16em;visibility:visible;background:currentColor;width:.5em;height:.85em}
+.tc-notebook .tc-keys {gap:0 4px;justify-content:flex-end;border-top:1px solid #75d68b38}
+.origins .tc-notebook .tc-keys a,.tc-notebook .tc-keys button {display:inline-flex;align-items:center;gap:.35em;min-height:44px;padding:0 4px;border:0;color:#9bf7aa;font-size:11px;white-space:nowrap}
+.origins .tc-notebook .tc-keys a {margin-inline-end:auto;text-decoration:underline;text-underline-offset:2px}
+.tc-notebook .tc-keys button:hover,.tc-notebook .tc-keys button:focus-visible{background:#91f7a719}
 .tc-notebook .tc-deck {
   position:absolute;left:-4%;bottom:-11px;width:108%;height:12px;pointer-events:none;
   background:linear-gradient(#dad6cf 0%,#b8b6b1 52%,#969699 56%,#626368 100%);
@@ -84,8 +89,6 @@
 @media (max-width:640px) {
   .origins figure.tc-notebook {width:96%}
   .tc-notebook .tc-deck {left:-2%;width:104%}
-  .tc-notebook .tc-keys {justify-content:space-between}
-  .tc-notebook .tc-keys button{min-height:44px;font-size:11px;padding-inline:4px}
   .origins .tc-notebook blockquote {font-size:11px}
 }
 @media (prefers-reduced-motion:no-preference) {
