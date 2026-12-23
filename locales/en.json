@@ -1,5 +1,6 @@
 {
   "common.brand": "The Third Cup",
+  "common.switchLanguage": "Switch language",
   "common.switchFailed": "Could not switch languages. Your entries are still here; try again or open the other language in a new tab.",
   "events.description": "Festivals and gatherings at The Third Cup.",
   "events.pageTitle": "Community Events · The Third Cup",

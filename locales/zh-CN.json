@@ -1,5 +1,6 @@
 {
   "common.brand": "第三杯",
+  "common.switchLanguage": "切换语言",
   "common.switchFailed": "没能切换语言，已填写的内容还在。请重试，或在新标签页打开另一种语言。",
   "events.description": "第三杯的节日活动与社区聚会。",
   "events.pageTitle": "社区活动 · 第三杯",
