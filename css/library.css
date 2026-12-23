@@ -41,47 +41,48 @@
 #tc-reading-card a:hover {color:var(--green)}
 #tc-reading-card .tc-pair {border-top:1px dashed #bca584;margin-top:18px;padding-top:18px}
 
-/* A worn charcoal notebook, not a separate terminal box. */
+/* A front-facing laptop: a display lid, a hinge and a shallow aluminium base. */
 .origins figure.tc-notebook {
-  width:94%;max-width:530px;min-width:0;margin:0 auto 30px;position:relative;
-  padding:8px 9px 10px;
-  background:linear-gradient(150deg,#5a5144,#352f28 32%,#26241f 80%,#413a31);
-  border:1px solid #8a7966;border-radius:13px 13px 5px 5px;
-  box-shadow:inset 0 1px #e5cda443,0 15px 22px -11px #100e0c9e;
+  width:90%;max-width:530px;min-width:0;margin:0 auto 28px;position:relative;
+  padding:15px 7px 8px;
+  background:#212429;
+  border:1px solid #76777a;border-radius:14px 14px 4px 4px;
+  box-shadow:inset 0 1px #ffffff28,0 16px 24px -16px #000b;
   font:14px/1.5 ui-monospace,'Courier New',monospace;
 }
+.tc-notebook::before{content:'';position:absolute;top:5px;left:50%;translate:-50% 0;width:5px;height:5px;border:1px solid #5b626a;border-radius:50%;background:#0e141a}
 .tc-notebook figcaption,.tc-notebook .tc-status,.tc-notebook .tc-keys {display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
-.origins .tc-notebook figcaption {margin:0 4px 6px;color:#d9c8af;font:600 11px/1.4 monospace;letter-spacing:.1em}
-.tc-notebook figcaption span::after {content:'';display:inline-block;width:5px;height:5px;border-radius:50%;margin-inline-start:8px;background:#efb36c;box-shadow:0 0 6px #efb36c70}
-.tc-notebook.tc-awake figcaption span::after {background:#b6d9ad;box-shadow:0 0 6px #b6d9ad65}
+.origins .tc-notebook figcaption {position:absolute;z-index:1;inset:24px 19px auto;margin:0;color:#d6dce5;font:600 10px/1.4 system-ui,sans-serif;letter-spacing:.08em}
+.tc-notebook figcaption span::after {content:'';display:inline-block;width:5px;height:5px;border-radius:50%;margin-inline-start:8px;background:#b6a591}
+.tc-notebook.tc-awake figcaption span::after {background:#a7d9bc}
 .tc-notebook .tc-screen {
-  display:grid;min-height:clamp(116px,15vw,172px);padding:clamp(13px,2.2vw,23px);
-  color:#cce1c8;border-radius:6px;border:1px solid #171714;
-  box-shadow:inset 0 0 18px #090b0a9e,0 1px #907c5c45;
-  background:radial-gradient(ellipse at 25% -30%,#51453665,transparent 70%),linear-gradient(150deg,#232823,#1b1c19);
+  display:grid;min-height:156px;aspect-ratio:16/10;padding:39px clamp(13px,2.2vw,23px) 14px;
+  color:#e0e8f1;border-radius:6px;border:1px solid #10151b;
+  background:radial-gradient(ellipse at 22% 10%,#394f61,transparent 67%),linear-gradient(145deg,#232c3a,#15202b);
 }
 .tc-notebook.tc-awake .tc-screen {
-  background:radial-gradient(ellipse at 25% 0%,#2f4034,#1a2420 80%);
+  aspect-ratio:auto;
+  background:linear-gradient(150deg,#222f3b,#19232d);
 }
-.tc-notebook button {background:none;border:1px solid #a9d6af64;border-radius:7px;padding:6px 11px;min-height:44px;font-size:13px}
-.tc-notebook button:hover,.tc-notebook button:focus-visible {background:#d1ffca16;border-color:currentColor}
-.tc-notebook .tc-wake:not([hidden]) {place-self:center;display:inline-flex;align-items:center;gap:9px;padding-inline:14px;color:#f0dec1;border-color:#968265;background:#39342c80}
-.tc-notebook .tc-wake span {font-size:17px;line-height:1;color:#e8ae6b}
+.tc-notebook button {background:none;border:1px solid #a8bdce60;border-radius:8px;padding:6px 11px;min-height:44px;font-size:13px}
+.tc-notebook button:hover,.tc-notebook button:focus-visible {background:#d9ebff18;border-color:currentColor}
+.tc-notebook .tc-wake:not([hidden]) {place-self:center;display:inline-flex;align-items:center;gap:9px;padding-inline:14px;color:#eef5fc;border-color:#b6c9db70;background:#92afcd25}
+.tc-notebook .tc-wake span {font-size:17px;line-height:1;color:#d3e5f4}
 #tc-console:not([hidden]) {display:flex;flex-direction:column}
-.tc-notebook .tc-status {color:#9dc49d;font-size:12px;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid #8fc79a44;padding-bottom:9px}
-.origins .tc-notebook blockquote {font:inherit;line-height:1.62;margin:14px 0;white-space:pre-wrap;min-height:10.5em;overflow-wrap:anywhere;color:#d1e8cf}
+.tc-notebook .tc-status {color:#b4c9db;font-size:12px;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid #b4c9db55;padding-bottom:9px}
+.origins .tc-notebook blockquote {font:inherit;line-height:1.62;margin:14px 0;white-space:pre-wrap;min-height:10.5em;overflow-wrap:anywhere;color:#ecf0f7}
 .tc-notebook blockquote span::after {content:attr(data-rest)}
 .tc-notebook blockquote span::before {content:'';position:absolute;visibility:visible;background:currentColor;width:.55em;height:1em;margin-top:.22em}
 .tc-notebook .tc-keys {margin-top:auto;justify-content:flex-end}
 .origins .tc-notebook .tc-keys a {margin-right:auto;padding:12px 0;text-decoration:underline;text-underline-offset:4px}
 .tc-notebook .tc-deck {
-  position:absolute;left:-2%;bottom:-12px;width:104%;height:12px;pointer-events:none;
-  background:linear-gradient(#998a74,#6b5d4f 48%,#39332b 65%,#26251f);
-  clip-path:polygon(2% 0,98% 0,100% 75%,97% 100%,3% 100%,0 75%);
+  position:absolute;left:-4%;bottom:-11px;width:108%;height:12px;pointer-events:none;
+  background:linear-gradient(#dad6cf 0%,#b8b6b1 52%,#969699 56%,#626368 100%);
+  border-radius:2px 2px 50% 50% / 2px 2px 6px 6px;
 }
 .tc-notebook .tc-deck::before {
-  content:'';position:absolute;inset:0 41% auto;height:3px;border-radius:0 0 6px 6px;
-  background:#292620;box-shadow:0 1px #b39c7d80;
+  content:'';position:absolute;inset:0 41% auto;height:4px;border-radius:0 0 6px 6px;
+  background:#787b81;box-shadow:0 1px #efebe580;
 }
 
 @media (max-width:640px) {
