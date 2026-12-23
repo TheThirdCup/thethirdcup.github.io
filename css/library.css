@@ -56,21 +56,20 @@
 .tc-notebook figcaption span::after {content:'';display:inline-block;width:5px;height:5px;border-radius:50%;margin-inline-start:8px;background:#b6a591}
 .tc-notebook.tc-awake figcaption span::after {background:#a7d9bc}
 .tc-notebook .tc-screen {
-  display:grid;min-height:156px;aspect-ratio:16/10;padding:39px clamp(13px,2.2vw,23px) 14px;
+  display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);height:clamp(190px,24vw,320px);padding:39px clamp(13px,2.2vw,23px) 14px;
   color:#e0e8f1;border-radius:6px;border:1px solid #10151b;
   background:radial-gradient(ellipse at 22% 10%,#394f61,transparent 67%),linear-gradient(145deg,#232c3a,#15202b);
 }
 .tc-notebook.tc-awake .tc-screen {
-  aspect-ratio:auto;
   background:linear-gradient(150deg,#222f3b,#19232d);
 }
 .tc-notebook button {background:none;border:1px solid #a8bdce60;border-radius:8px;padding:6px 11px;min-height:44px;font-size:13px}
 .tc-notebook button:hover,.tc-notebook button:focus-visible {background:#d9ebff18;border-color:currentColor}
 .tc-notebook .tc-wake:not([hidden]) {place-self:center;display:inline-flex;align-items:center;gap:9px;padding-inline:14px;color:#eef5fc;border-color:#b6c9db70;background:#92afcd25}
 .tc-notebook .tc-wake span {font-size:17px;line-height:1;color:#d3e5f4}
-#tc-console:not([hidden]) {display:flex;flex-direction:column}
+#tc-console:not([hidden]) {display:flex;flex-direction:column;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8da1af transparent}
 .tc-notebook .tc-status {color:#b4c9db;font-size:12px;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid #b4c9db55;padding-bottom:9px}
-.origins .tc-notebook blockquote {font:inherit;line-height:1.62;margin:14px 0;white-space:pre-wrap;min-height:10.5em;overflow-wrap:anywhere;color:#ecf0f7}
+.origins .tc-notebook blockquote {font:inherit;line-height:1.62;margin:14px 0;white-space:pre-wrap;overflow-wrap:anywhere;color:#ecf0f7}
 .tc-notebook blockquote span::after {content:attr(data-rest)}
 .tc-notebook blockquote span::before {content:'';position:absolute;visibility:visible;background:currentColor;width:.55em;height:1em;margin-top:.22em}
 .tc-notebook .tc-keys {margin-top:auto;justify-content:flex-end}
