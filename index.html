@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="The Third Cup is a community where stories, ideas, and code come together. Coffee, technology, and the stories in between.">
+  <meta name="description" content="The Third Cup is a developer writing community for stories about software, AI, and working life, with open-source tools built for everyday use.">
   <meta name="theme-color" content="#f6efe4">
   <title>The Third Cup — Coffee, Technology, and the Stories In Between</title>
   <link rel="icon" type="image/png" sizes="128x128" href="assets/favicon.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-  <link rel="stylesheet" href="css/style.css?v=2cfc9667bab6">
+  <link rel="stylesheet" href="css/style.css?v=afc99d31eaa0">
   <script>
     // Progressive enhancement: only enable motion when JS + IntersectionObserver
     // are available and the user has not asked for reduced motion.
@@ -109,7 +109,15 @@
         <div class="carousel" role="region" aria-roledescription="carousel" aria-label="Stories from The Third Cup">
           <div class="rack">
             <button class="peek before" aria-label="Previous cover" hidden><img alt=""></button>
-            <div id="stories-featured" class="story-featured"></div>
+            <div id="stories-featured" class="story-featured">
+              <article class="story-card-static">
+                <a class="story-link story-card-featured" href="https://dev.to/thethirdcup/something-new-is-brewing-ai-ego-the-art-of-war-992" target="_blank" rel="noopener noreferrer" data-umami-event="story_featured">
+                  <span class="story-cover"><img src="assets/story-ai-ego-art-of-war.webp" width="1200" height="630" alt="A cup of coffee, The Art of War on a wooden table, and a laptop showing an AI checklist"></span>
+                  <span class="story-body"><span class="kicker">From the café</span><span class="story-title">Something New Is Brewing: AI, Ego &amp; The Art of War</span><span class="story-excerpt">Every check on the dashboard was green. Someone at the café asked: “Wait, what exactly were we checking?”</span><span class="story-meta">Dec 15, 2026 · 5 min read</span></span>
+                </a>
+                <a class="byline" href="https://dev.to/xulingfeng">XU LINGFENG ↗</a>
+              </article>
+            </div>
             <button class="peek after" aria-label="Next cover" hidden><img alt=""></button>
           </div>
           <div id="reader-controls" hidden>
@@ -122,6 +130,13 @@
           </div>
         </div>
         <p id="story-source" class="story-source" role="status" hidden></p>
+        <aside class="story-picks" aria-labelledby="story-picks-title">
+          <h3 id="story-picks-title">From the reading table</h3>
+          <ul>
+            <li><a href="https://dev.to/thethirdcup/nobody-orders-the-documentation-1m1o">Nobody Orders the Documentation</a><p>Documentation is like the glass of water beside an espresso: easy to overlook until it’s missing.</p></li>
+            <li><a href="https://dev.to/thethirdcup/the-third-cup-my-ai-fixed-the-test-by-skipping-it-51o5">The Third Cup: My AI Fixed the Test by Skipping It</a><p>An AI agent got the tests to pass without fixing the checkout bug. A green checkmark is only half the story.</p></li>
+          </ul>
+        </aside>
         <dialog id="archive" aria-labelledby="archive-name">
           <form method="dialog"><h2 id="archive-name">The story index</h2><button aria-label="Close index">×</button></form>
           <input id="filter" type="search" aria-label="Search by title or author" placeholder="Search by title or author" autofocus>
@@ -135,7 +150,7 @@
           <div id="stories-secondary" class="story-grid" aria-live="polite" aria-atomic="true"></div>
         </div>
         <noscript>
-          <p class="noscript-note">Stories are loaded from <a href="https://dev.to/thethirdcup" target="_blank" rel="noopener noreferrer">our DEV page</a>.</p>
+          <p class="noscript-note">Find the full story archive <a href="https://dev.to/thethirdcup" target="_blank" rel="noopener noreferrer">on DEV</a>.</p>
         </noscript>
       </div>
     </section>
@@ -360,7 +375,7 @@
         <a href="https://github.com/orgs/TheThirdCup/discussions/3" target="_blank" rel="noopener noreferrer" data-umami-event="footer_join">Join the Community</a>
         <a href="mailto:xulingfengcn@gmail.com" data-umami-event="footer_email">Email</a>
       </nav>
-      <p class="footer-copy">The Third Cup — a community where stories, ideas, and code come together.</p>
+       <p class="footer-copy">The Third Cup — a developer writing community for stories about software, AI, and working life, and a workshop for open-source tools.</p>
     </div>
   </footer>
 
@@ -369,7 +384,7 @@
   <script src="js/guests.js?v=211fb27ac0cc"></script>
   <script src="js/coffee.js?v=bffe53295da9"></script>
   <script src="js/library.js?v=dbe642b7821e"></script>
-  <script src="js/main.js?v=831654b6e40f"></script>
+  <script src="js/main.js?v=d831e3f41b5d"></script>
   <script src="js/release.js?v=f67af0b3e45b"></script>
 </body>
 </html>
