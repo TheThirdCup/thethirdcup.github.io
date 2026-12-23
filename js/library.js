@@ -107,6 +107,7 @@
     function show(index) {
       clearTimeout(timer);
       page = index;
+      panel.scrollTop = 0;
       const text = entries[page];
       const count = `0${page + 1} / 02`;
       panel.querySelector('.tc-status span').textContent = count;
