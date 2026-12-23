@@ -85,7 +85,7 @@
         </button>
         <div id="tc-console" hidden>
           <div class="tc-status">${label('audit')} <span></span></div>
-          <blockquote aria-hidden="true"></blockquote>
+           <blockquote tabindex="0" aria-label="${label('transcript')}"></blockquote>
           <div class="sr-only" role="status" aria-atomic="true"></div>
           <div class="tc-keys">
             <button type="button" class="tc-next">${label('next')}</button>
@@ -107,7 +107,7 @@
     function show(index) {
       clearTimeout(timer);
       page = index;
-      panel.scrollTop = 0;
+      output.scrollTop = 0;
       const text = entries[page];
       const count = `0${page + 1} / 02`;
       panel.querySelector('.tc-status span').textContent = count;

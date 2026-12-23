@@ -305,6 +305,7 @@
   "library.number": "第三杯 · 第 {number} 号",
   "library.wake": "唤醒笔记本",
   "library.audit": "自审 / 36",
+  "library.transcript": "笔记本记录",
   "library.next": "下一段",
   "library.first": "回到第一段",
   "library.close": "合上笔记本",
