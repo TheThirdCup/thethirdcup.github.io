@@ -12,6 +12,7 @@ for(const route of routes)test(`localized static route /${route}`,()=>{
   for(const [lang,prefix] of [['en',''],['zh-CN','zh/']]){
     const content=read(`${prefix}${route}index.html`);
     assert.match(content,new RegExp(`<html lang="${lang}">`));
+    assert.match(content,/<header\b[^>]*>[\s\S]*?<a\b[^>]*class="brand"[^>]*>[\s\S]*?<span class="brand-name" lang="en">The Third Cup<\/span>\s*<\/a>/);
     assert(content.includes(`rel="canonical" href="${url}/${prefix}${route}"`));
     for(const [tag,alternate] of [['en',''],['zh-CN','zh/'],['x-default','']]){
       assert(content.includes(`rel="alternate" hreflang="${tag}" href="${url}/${alternate}${route}"`));

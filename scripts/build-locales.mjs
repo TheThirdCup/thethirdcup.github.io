@@ -13,6 +13,7 @@ const routes = new Map([
   ['home', ''], ['events', 'events/'], ['zodiac', 'events/zodiac/'],
 ]);
 const origin = 'https://thethirdcup.github.io';
+const wordmark = '<span class="brand-name" lang="en">The Third Cup</span>';
 const escape = s => String(s).replace(/[&<>"']/g, x => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 const pathFor = (language, route) => `/${language.prefix}${routes.get(route)}`;
 const json = value => JSON.stringify(value).replace(/</g, '\\u003c');
@@ -57,6 +58,7 @@ for (const [route] of routes) {
     const bundle = `<script id="ttc-messages" type="application/json">${json({lang,messages:pageMessages})}</script>\n  <script src="/js/i18n.js"></script>`;
     let html = template.replace(/\{\{([^{}]+)\}\}/g, (_, key) => {
       if (key === 'lang') return lang;
+      if (key === 'wordmark') return wordmark;
       if (key === 'seo') return seo;
       if (key === 'switcher') return switcher;
       if (key === 'localeBundle') return bundle;
