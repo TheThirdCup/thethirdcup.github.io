@@ -1,0 +1,5 @@
+/* A small table prop, not an additional homepage section or control. */
+.cafe-notebook-table{position:relative;isolation:isolate;min-width:0;padding-block-end:clamp(35px,6vw,57px)}
+.cafe-notebook-table .cafe-go{position:absolute;z-index:0;pointer-events:none;right:0;bottom:0;width:clamp(83px,11vw,130px);height:auto;opacity:.86;filter:drop-shadow(2px 4px 4px #0c2019a0)}
+.cafe-notebook-table figure{position:relative;z-index:1}
+@media(max-width:640px){.cafe-notebook-table .cafe-go{right:2%;width:92px}}
