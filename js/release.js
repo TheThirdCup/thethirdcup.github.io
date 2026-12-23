@@ -1,5 +1,6 @@
 // Keep the static /latest links usable even when the public GitHub API is unavailable.
 (() => {
+  const {lang,t}=globalThis.TTC_I18N;
   const repo = 'TheThirdCup/local-translator';
   const releases = `https://github.com/${repo}/releases`;
   const version = document.getElementById('release-version');
@@ -33,19 +34,19 @@
         a.size > 0 && a.browser_download_url === url);
       version.textContent = `v${number}`;
       date.dateTime = r.published_at;
-      date.textContent = 'Released ' + published.toLocaleDateString('en-US', {
+      date.textContent = t('ui.released',{date:published.toLocaleDateString(lang, {
         month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC'
-      });
+      })});
       version.hidden = date.hidden = false;
       notes.href = r.html_url;
-      notes.textContent = 'What’s new ↗';
+      notes.textContent = t('ui.whatsNew');
       download.href = ready ? url : r.html_url;
-      download.textContent = ready ? 'Download ZIP ↓' : 'Get the extension ↗';
+      download.textContent = ready ? t('ui.zip') : t('ui.extension');
     } catch {
       version.hidden = date.hidden = true;
       notes.href = download.href = `${releases}/latest`;
-      notes.textContent = 'Latest release ↗';
-      download.textContent = 'Get the extension ↗';
+      notes.textContent = t('ui.latest');
+      download.textContent = t('ui.extension');
     } finally {
       clearTimeout(timeout);
     }

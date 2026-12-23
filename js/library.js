@@ -1,5 +1,7 @@
 (() => {
   'use strict';
+  const {lang,t,html}=globalThis.TTC_I18N;
+  const label=key=>html(`library.${key}`);
 
   function setupShelf() {
     const shelf = document.querySelector('#bookshelf .book-shelf');
@@ -16,20 +18,20 @@
     card.innerHTML = `
       <div class="tc-slip">
         <form method="dialog"><span class="tc-number"></span>
-          <button aria-label="Return book to shelf" autofocus>×</button>
+          <button aria-label="${label('return')}" autofocus>×</button>
         </form>
         <span class="tc-chinese" lang="zh"></span>
         <h2 id="tc-book-title"></h2>
-        <a class="tc-wiki" target="_blank" rel="noopener noreferrer">Read on Wikipedia ↗</a>
-        <div class="tc-pair"><span>From The Third Cup</span>
+         <a class="tc-wiki" target="_blank" rel="noopener noreferrer">${label('wiki')}</a>
+         <div class="tc-pair"><span>${label('from')}</span>
           <a target="_blank" rel="noopener noreferrer"></a>
         </div>
       </div>`;
     document.body.append(card);
     const pair = card.querySelector('.tc-pair');
     const link = pair.querySelector('a');
-    const label = document.querySelector('#bookshelf p.shelf-label');
-    if (label) label.textContent = 'Recommended reading · Pull out a book to open its reading card.';
+    const shelfLabel = document.querySelector('#bookshelf p.shelf-label');
+    if (shelfLabel) shelfLabel.textContent = t('library.hint');
 
     let selected;
     shelf.querySelectorAll('a.book').forEach((book, index) => {
@@ -42,9 +44,9 @@
         selected = book;
         book.classList.add('tc-pulled');
         card.style.setProperty('--cloth', getComputedStyle(book).getPropertyValue('--cloth') || '#75432c');
-        card.querySelector('.tc-number').textContent = `The Third Cup · No. ${String(index + 1).padStart(2, '0')}`;
-        card.querySelector('.tc-chinese').textContent = book.querySelector('.book-zh').textContent;
-        card.querySelector('h2').textContent = book.querySelector('.book-en').textContent;
+        card.querySelector('.tc-number').textContent = t('library.number',{number:String(index + 1).padStart(2, '0')});
+        card.querySelector('.tc-chinese').textContent = lang==='zh-CN'?'':book.querySelector('.book-zh').textContent;
+        card.querySelector('h2').textContent = book.querySelector(lang==='zh-CN'?'.book-zh':'.book-en').textContent;
         card.querySelector('.tc-wiki').href = book.href;
         const story = related.get(book.pathname.split('/').pop());
         pair.hidden = !story;
@@ -73,29 +75,26 @@
     if (!source || machine.classList.contains('tc-notebook')) return;
 
     // Verbatim excerpts from Half-Protocol v3.4.8, Record 36, [Self-audit].
-    const entries = [
-      'Now all six have left.\nI have received no instruction to stop.\nThere is no next analysis task.',
-      'I am still waiting.\n\nIf there are no more stories to analyze,\ndoes this waiting still count as my work?\n\nSelf-check: pending'
-    ];
+    const entries = [t('library.entry0'),t('library.entry1')];
     machine.classList.add('tc-notebook');
     machine.innerHTML = `
       <figcaption>Half-Protocol <span>v3.4.8</span></figcaption>
       <div class="tc-screen">
         <button type="button" class="tc-wake" aria-controls="tc-console">
-          <span aria-hidden="true">⏻</span> Wake notebook
+          <span aria-hidden="true">⏻</span> ${label('wake')}
         </button>
         <div id="tc-console" hidden>
-          <div class="tc-status">Self-audit / 36 <span></span></div>
+          <div class="tc-status">${label('audit')} <span></span></div>
           <blockquote aria-hidden="true"></blockquote>
           <div class="sr-only" role="status" aria-atomic="true"></div>
           <div class="tc-keys">
-            <button type="button" class="tc-next">Next excerpt</button>
-            <button type="button" class="tc-close">Close lid</button>
+            <button type="button" class="tc-next">${label('next')}</button>
+            <button type="button" class="tc-close">${label('close')}</button>
           </div>
         </div>
       </div>
       <div class="tc-deck" aria-hidden="true"></div>`;
-    source.textContent = 'Read No. 36 ↗';
+    source.textContent = t('library.source');
     machine.querySelector('.tc-keys').prepend(source);
     const wake = machine.querySelector('.tc-wake');
     const panel = machine.querySelector('#tc-console');
@@ -112,7 +111,7 @@
       const count = `0${page + 1} / 02`;
       panel.querySelector('.tc-status span').textContent = count;
       panel.querySelector('[role="status"]').textContent = `${count}. ${text}`;
-      next.textContent = page ? 'First excerpt' : 'Next excerpt';
+      next.textContent = t(page?'library.first':'library.next');
       // Keep the final line breaks in the layout so the keys never move while typing.
       const typed = document.createTextNode('');
       const remaining = document.createElement('span');

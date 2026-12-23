@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{{events.description}}">
+  <title>{{events.pageTitle}}</title>
+  {{seo}}
+  <link rel="icon" href="/assets/favicon.png">
+  <link rel="stylesheet" href="/events/zodiac/style.css">
+  <link rel="stylesheet" href="/css/i18n.css">
+  {{localeBundle}}
+  <script defer src="/js/analytics.js"></script>
+</head>
+<body>
+  <header class="masthead wrap"><a class="brand" href="{{url:home}}"><img src="/assets/logo.jpg" alt="" width="36" height="36">{{common.brand}}</a><div class="ttc-masthead-actions"><a href="{{url:home}}#community">{{events.back}}</a>{{switcher}}</div></header>
+  <main class="wrap events">
+    <p class="eyebrow">{{events.kicker}}</p>
+    <h1>{{events.heading}}</h1>
+    <article class="panel event">
+      <span class="seal" lang="zh-Hans" aria-hidden="true">羊</span>
+      <div><p class="eyebrow">{{events.newYear}}</p><h2><a href="{{url:zodiac}}" data-umami-event="zodiac_list_open">{{events.zodiac}}</a></h2><p>{{events.zodiacIntro}}</p><a class="button" href="{{url:zodiac}}" data-umami-event="zodiac_list_open">{{events.find}} →</a></div>
+    </article>
+  </main>
+  <footer class="wrap footer">{{events.footer}}</footer>
+</body>
+</html>

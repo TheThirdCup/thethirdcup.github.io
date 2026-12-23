@@ -1,17 +1,19 @@
 (() => {
   'use strict';
+  const {t,html}=globalThis.TTC_I18N;
+  const label=key=>html(`coffee.${key}`);
   const counter = document.getElementById('coffee');
   if (!counter || counter.querySelector('.cup-menu')) return;
 
   const ledger = 'https://dev.to/xulingfeng/24-cups-36-seats-the-bartenders-ledger-40aj';
   // The Guest Book defines the names and drinks. Keywords only guide editorial pairings.
   const menu = [
-    ['Latte', 'Alex', 2, "Alex was the first one through the door. He likes lattes, sits at the stool by the bar, doesn't talk much.", /\b(ai|llms?|agents?|models?|hallucinations?)\b/i],
-    ['Espresso', 'P', 0, "Drinks half, sits half an hour, leaves. Sometimes there's a note left on the table.", /\b(observ\w*|testing|checks?|errors?|logs?|evidence|questions?|notice\w*)\b/i],
-    ['Long Black', 'Lena', 5, "She also played a few games of chess with me. She won every time. I lost badly, every time.", /\b(chess|strategy|thinking|decisions?|leadership|less is more|trade-offs?)\b/i],
-    ['Americano', 'Derek', 1, 'He ordered a single-origin pour-over once, then settled into americanos. He always glances at that corner table.', /\b(business|companies|company|manag\w*|roles?|teams?|meetings?|projects?)\b/i],
-    ['Pour-over', 'Mark', 3, "I put a pour-over in front of him. He didn't touch it, just slid a bill under the cup and left.", /\b(develop\w*|engineering|bugs?|code|skills?|deploy\w*|debug\w*|automation)\b/i],
-    ['Flat White', 'Leo', 4, 'Leo was the last one I got to know. He likes flat whites.', /\b(clients?|people|community|customers?|listen\w*|stories|conversation\w*|collaborat\w*)\b/i]
+    ['Alex', 2, /\b(ai|llms?|agents?|models?|hallucinations?)\b/i],
+    ['P', 0, /\b(observ\w*|testing|checks?|errors?|logs?|evidence|questions?|notice\w*)\b/i],
+    ['Lena', 5, /\b(chess|strategy|thinking|decisions?|leadership|less is more|trade-offs?)\b/i],
+    ['Derek', 1, /\b(business|companies|company|manag\w*|roles?|teams?|meetings?|projects?)\b/i],
+    ['Mark', 3, /\b(develop\w*|engineering|bugs?|code|skills?|deploy\w*|debug\w*|automation)\b/i],
+    ['Leo', 4, /\b(clients?|people|community|customers?|listen\w*|stories|conversation\w*|collaborat\w*)\b/i]
   ];
 
   // Draw the tableware in a common perspective, with a different glaze for each cup.
@@ -77,24 +79,24 @@
   }
 
   counter.setAttribute('aria-labelledby', 'cup-heading');
-  counter.innerHTML = `<h2 id="cup-heading">Six Regulars. Six Cups.</h2>
-    <p>Different temperaments, different coffees.</p>
-    <div class="cup-menu">${menu.map(([drink, name, artIndex]) => `
+  counter.innerHTML = `<h2 id="cup-heading">${label('heading')}</h2>
+    <p>${label('subtitle')}</p>
+    <div class="cup-menu">${menu.map(([name, artIndex], i) => `
       <button type="button" class="cup-choice" aria-haspopup="dialog">${drawing(artIndex)}
-        <strong>${drink}</strong><span>${name}</span></button>`).join('')}</div>
-    <div class="cup-foot">Pick a cup for a story. <a href="${ledger}" target="_blank" rel="noopener noreferrer">Meet the regulars ↗</a></div>
-    <aside class="after-hours" hidden><time>4:01 AM</time> Still open? <em>Sit. I’ll boil the water. ☕</em></aside>
+        <strong>${label(`drink${i}`)}</strong><span>${name}</span></button>`).join('')}</div>
+    <div class="cup-foot">${label('choose')} <a href="${ledger}" target="_blank" rel="noopener noreferrer">${label('meet')}</a></div>
+    <aside class="after-hours" hidden><time>4:01 AM</time> ${label('late')} <em>${label('sit')}</em></aside>
     <dialog class="cup-ticket" aria-labelledby="cup-order">
-      <button type="button" class="cup-close" aria-label="Close receipt" autofocus>×</button>
-      <div class="cup-brand">The Third Cup</div>
+      <button type="button" class="cup-close" aria-label="${label('receipt')}" autofocus>×</button>
+      <div class="cup-brand">${html('common.brand')}</div>
       <h3 id="cup-order"></h3>
       <p class="usual"></p><blockquote class="ledger-line"></blockquote>
-      <a class="ledger-credit" href="${ledger}" target="_blank" rel="noopener noreferrer">The Bartender’s Ledger ↗</a>
+      <a class="ledger-credit" href="${ledger}" target="_blank" rel="noopener noreferrer">${label('ledger')}</a>
       <div class="cup-result" aria-live="polite" aria-atomic="true">
         <p class="cup-theme"></p><h4></h4><p class="cup-meta"></p><p class="cup-excerpt"></p>
       </div>
-      <div class="cup-actions"><a target="_blank" rel="noopener noreferrer">Read story ↗</a>
-        <button type="button">Another cup</button></div>
+      <div class="cup-actions"><a target="_blank" rel="noopener noreferrer">${label('read')}</a>
+        <button type="button">${label('again')}</button></div>
     </dialog>`;
   const note = counter.querySelector('.after-hours');
   function checkClock() {
@@ -110,10 +112,11 @@
   let posts = [], current, choice;
 
   function serve() {
-    const [drink, name, , detail, keywords] = choice;
-    ticket.querySelector('h3').textContent = `1 × ${drink}`;
-    ticket.querySelector('.usual').textContent = `${name}’s usual.`;
-    ticket.querySelector('.ledger-line').textContent = detail;
+    const [name, , keywords] = choice;
+    const i=menu.indexOf(choice);
+    ticket.querySelector('h3').textContent = `1 × ${t(`coffee.drink${i}`)}`;
+    ticket.querySelector('.usual').textContent = t('coffee.usual',{name});
+    ticket.querySelector('.ledger-line').textContent = t(`coffee.quote${i}`);
     const alternatives = posts.filter(post => post.url !== current);
     const pool = alternatives.length ? alternatives : posts;
     let fresh = pool.filter(post => !served.has(post.url));
@@ -131,10 +134,10 @@
     } else read.removeAttribute('href');
     read.hidden = !post;
     again.hidden = posts.length < 2;
-    ticket.querySelector('.cup-theme').textContent = !post ? '' : matches.length ? 'A story for you' : 'A surprise pick';
-    ticket.querySelector('h4').textContent = post?.title || 'No stories on the counter just yet.';
+    ticket.querySelector('.cup-theme').textContent = !post ? '' : t(matches.length?'coffee.pair':'coffee.random');
+    ticket.querySelector('h4').textContent = post?.title || t('coffee.empty');
     ticket.querySelector('.cup-meta').textContent = [post?.author || post?.profile,
-      Number(post?.minutes) > 0 && `${post.minutes} min read`].filter(Boolean).join(' · ');
+      Number(post?.minutes) > 0 && t('ui.minutes',{count:post.minutes})].filter(Boolean).join(' · ');
     ticket.querySelector('.cup-excerpt').textContent = post?.excerpt || '';
     ticket.scrollTop = 0;
   }
