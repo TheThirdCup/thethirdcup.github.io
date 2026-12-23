@@ -1,0 +1,80 @@
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+
+const root = new URL('../', import.meta.url);
+const languages = [
+  { lang: 'en', prefix: '', label: 'English' },
+  { lang: 'zh-CN', prefix: 'zh/', label: '简体中文' },
+];
+const routes = new Map([
+  ['home', ''], ['events', 'events/'], ['zodiac', 'events/zodiac/'],
+]);
+const origin = 'https://thethirdcup.github.io';
+const escape = s => String(s).replace(/[&<>"']/g, x => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+const pathFor = (language, route) => `/${language.prefix}${routes.get(route)}`;
+const json = value => JSON.stringify(value).replace(/</g, '\\u003c');
+const check = process.argv.includes('--check');
+const selected = process.argv.find(x=>x.startsWith('--route='))?.slice(8);
+assert(!selected || routes.has(selected), `Unknown route ${selected}`);
+const read = path => readFile(new URL(path, root), 'utf8');
+const messages = new Map();
+for (const {lang} of languages) messages.set(lang, JSON.parse(await read(`locales/${lang}.json`)));
+const baseline = messages.get(languages[0].lang);
+const placeholders = message => [...message.matchAll(/\{([A-Za-z][\w]*)\}/g)].map(x=>x[1]).sort();
+for (const [lang, data] of messages) {
+  assert.deepEqual(Object.keys(data).sort(), Object.keys(baseline).sort(), `${lang}: missing or extra translation keys`);
+  for (const key of Object.keys(baseline)) {
+    assert(typeof data[key] === 'string' && data[key].trim(), `${lang}: invalid ${key}`);
+    assert.deepEqual(placeholders(data[key]), placeholders(baseline[key]), `${lang}: mismatched placeholders for ${key}`);
+  }
+}
+
+async function output(path, text) {
+  const target = new URL(path, root);
+  if (check) {
+    assert.equal(await read(path), text, `${path} is stale; run node scripts/build-locales.mjs`);
+  } else {
+    await mkdir(dirname(fileURLToPath(target)), {recursive:true});
+    await writeFile(target, text);
+  }
+}
+
+for (const [route] of routes) {
+  if (selected && selected !== route) continue;
+  const template = await read(`templates/${route}.html`);
+  for (const language of languages) {
+    const {lang, prefix, label} = language;
+    const dict = messages.get(lang);
+    const alternates = languages.map(other => `<link rel="alternate" hreflang="${other.lang}" href="${origin}${pathFor(other, route)}">`);
+    alternates.push(`<link rel="alternate" hreflang="x-default" href="${origin}${pathFor(languages[0], route)}">`);
+    const seo = [`<link rel="canonical" href="${origin}${pathFor(language, route)}">`, ...alternates].join('\n  ');
+    const switcher = `<details class="ttc-language"><summary><span aria-hidden="true">🌐</span> <span data-ttc-current>${escape(label)}</span></summary><ul>${languages.map(other => `<li><a lang="${other.lang}" hreflang="${other.lang}" href="${pathFor(other, route)}"${other.lang === lang ? ' aria-current="page"' : ''}>${escape(other.label)}</a></li>`).join('')}</ul></details>`;
+    const pageMessages=Object.fromEntries(Object.entries(dict).filter(([key])=>key.startsWith('common.')||
+      (route==='home'?!key.startsWith('zodiac.')&&!key.startsWith('events.'):key.startsWith(`${route}.`)||route==='zodiac'&&key==='events.find')));
+    const bundle = `<script id="ttc-messages" type="application/json">${json({lang,messages:pageMessages})}</script>\n  <script src="/js/i18n.js"></script>`;
+    let html = template.replace(/\{\{([^{}]+)\}\}/g, (_, key) => {
+      if (key === 'lang') return lang;
+      if (key === 'seo') return seo;
+      if (key === 'switcher') return switcher;
+      if (key === 'localeBundle') return bundle;
+      if (key.startsWith('url:')) {
+        const target = key.slice(4);
+        assert(routes.has(target), `Unknown route ${target}`);
+        return pathFor(language, target);
+      }
+      assert(Object.hasOwn(dict,key), `${lang}/${route}: unknown key ${key}`);
+      return escape(dict[key]);
+    });
+    const refs = [...html.matchAll(/\b(?:href|src)="(\/(?:css|js|events\/zodiac)\/[\w./-]+\.(?:css|m?js))(?:\?v=[\w.-]+)?"/g)];
+    for(const [reference,path] of refs){
+      const digest=createHash('sha256').update(await readFile(new URL(path.slice(1),root))).digest('hex').slice(0,12);
+      html=html.replaceAll(reference, `${reference.split('="')[0]}="${path}?v=${digest}"`);
+    }
+    assert(!/\{\{[^{}]*\}\}/.test(html), `${lang}/${route}: unresolved template token`);
+    await output(`${prefix}${routes.get(route)}index.html`, html);
+  }
+}
+console.log(`${check ? 'Checked' : 'Generated'} localized pages: ${selected || 'all routes'}`);

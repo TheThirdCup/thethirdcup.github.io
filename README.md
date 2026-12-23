@@ -4,14 +4,17 @@ The official website for the [The Third Cup](https://github.com/TheThirdCup) com
 
 ## About
 
-A small, static website with a single-page homepage and a community events section. It is built with plain HTML, CSS, and JavaScript — no frameworks, no build step, no backend, and no external services that require API keys.
+A small static website with English and Simplified Chinese home and community event pages. Plain HTML, CSS and JavaScript power the site; a dependency-free Node script generates the localized HTML. There is no backend or external service that requires an API key.
 
 ## Project structure
 
 ```
 .
-├── index.html          # Single-page site: hero, about, stories, projects, community, contribute
-├── events/             # Community events landing page and Zodiac 2027 activity
+├── templates/          # Shared home, events and Zodiac HTML templates
+├── locales/            # One message dictionary per language
+├── index.html          # Generated English homepage
+├── events/             # Generated English HTML and shared Zodiac code and assets
+├── zh/                 # Generated Simplified Chinese HTML
 ├── css/
 │   └── style.css       # All styles, including responsive layout and the color palette
 ├── js/
@@ -25,18 +28,19 @@ A small, static website with a single-page homepage and a community events secti
 └── README.md
 ```
 
-Content is organized by section in `index.html`, making it straightforward to split into separate pages later or add new sections.
+Edit the templates and language dictionaries, not the generated HTML. Run `node scripts/build-locales.mjs` to regenerate all six pages and their asset version references. CI checks generated files, message keys, placeholder parity and the zodiac tests. For a new language, add its dictionary and its URL prefix in `scripts/build-locales.mjs`; keep shared feature logic in the same scripts. The English URLs remain unchanged. The Chinese equivalents are `/zh/`, `/zh/events/`, and `/zh/events/zodiac/`.
 
 ## Local preview
 
 Serve the folder locally to preview both the homepage and the events (the zodiac page uses browser modules):
 
 ```bash
+node scripts/build-locales.mjs
 python3 -m http.server 8000
 # then visit http://localhost:8000
 ```
 
-The Lunar New Year activity is at `/events/zodiac/`. Its 1901–2027 Gregorian cutoffs use the [Hong Kong Observatory conversion tables](https://www.hko.gov.hk/en/gts/time/calendar/conversion.htm). Date input and PNG generation stay in the tab; image copying requires browser clipboard support in a secure context (HTTPS or localhost). Run `node --test scripts/zodiac.test.mjs` for calendar and artwork coverage checks.
+The Lunar New Year activity is at `/events/zodiac/` and `/zh/events/zodiac/`. Its 1901–2027 Gregorian cutoffs use the [Hong Kong Observatory conversion tables](https://www.hko.gov.hk/en/gts/time/calendar/conversion.htm). Switching language in the activity keeps the form and the bilingual postcard in the same tab; birth dates and nicknames are neither stored nor put in the URL. Image copying requires browser clipboard support in a secure context (HTTPS or localhost). Run `node --test scripts/zodiac.test.mjs` for calendar and artwork coverage checks.
 
 ## Deployment
 

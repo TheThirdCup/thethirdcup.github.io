@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{{zodiac.description}}">
+  <meta name="theme-color" content="#f8ecd7">
+  <title>{{zodiac.pageTitle}}</title>
+  {{seo}}
+  <link rel="icon" href="/assets/favicon.png">
+  <link rel="stylesheet" href="/events/zodiac/style.css">
+  <link rel="stylesheet" href="/css/i18n.css">
+  {{localeBundle}}
+  <script defer src="/js/analytics.js"></script>
+  <script type="module" src="/events/zodiac/app.mjs"></script>
+</head>
+<body>
+  <header class="masthead wrap"><a class="brand" data-ttc-route="home" href="{{url:home}}"><img src="/assets/logo.jpg" alt="" width="36" height="36"><span data-i18n="common.brand">{{common.brand}}</span></a><div class="ttc-masthead-actions"><a data-ttc-route="events" href="{{url:events}}" data-i18n="zodiac.back">{{zodiac.back}}</a>{{switcher}}</div></header>
+  <p class="wrap" role="status" data-i18n-switch-status></p>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <p class="eyebrow" data-i18n="zodiac.kicker">{{zodiac.kicker}}</p>
+        <h1 id="page-title"><span data-i18n="zodiac.heroFirst">{{zodiac.heroFirst}}</span><br><em data-i18n="zodiac.heroSecond">{{zodiac.heroSecond}}</em></h1>
+        <p data-i18n="zodiac.intro">{{zodiac.intro}}</p>
+        <p class="hero-date"><span lang="zh-Hans">丁未羊年</span> <span aria-hidden="true">·</span> <span data-i18n="zodiac.goatDate">{{zodiac.goatDate}}</span></p>
+      </div>
+      <figure class="hero-art"><img src="/events/zodiac/tiles/goat.png" width="380" height="338" alt="{{zodiac.goatAlt}}" data-i18n-attr="alt:zodiac.goatAlt"></figure>
+    </section>
+
+    <section class="panel finder" aria-labelledby="finder-heading">
+      <div><p class="eyebrow" data-i18n="zodiac.findKicker">{{zodiac.findKicker}}</p><h2 id="finder-heading" data-i18n="zodiac.findHeading">{{zodiac.findHeading}}</h2><p data-i18n="zodiac.findIntro">{{zodiac.findIntro}}</p></div>
+      <div>
+        <noscript><p>{{zodiac.noscript}}</p></noscript>
+        <form id="finder" hidden novalidate autocomplete="off" aria-describedby="privacy">
+          <label for="nickname"><span data-i18n="zodiac.nickname">{{zodiac.nickname}}</span> <small data-i18n="zodiac.optional">{{zodiac.optional}}</small></label>
+          <input id="nickname" type="text" maxlength="48" dir="auto" placeholder="{{zodiac.nickPlaceholder}}" data-i18n-attr="placeholder:zodiac.nickPlaceholder">
+          <fieldset aria-describedby="date-help"><legend data-i18n="zodiac.dob">{{zodiac.dob}}</legend>
+            <p id="date-help" class="fine date-help" data-i18n="zodiac.dateHelp">{{zodiac.dateHelp}}</p>
+            <div class="date-fields date-entry">
+              <label for="year"><span data-i18n="zodiac.year">{{zodiac.year}}</span><input id="year" type="text" inputmode="numeric" maxlength="4" placeholder="YYYY" autocomplete="bday-year" required></label>
+              <label for="month"><span data-i18n="zodiac.month">{{zodiac.month}}</span><input id="month" type="text" inputmode="numeric" maxlength="2" placeholder="MM" autocomplete="bday-month" required></label>
+              <label for="day"><span data-i18n="zodiac.day">{{zodiac.day}}</span><input id="day" type="text" inputmode="numeric" maxlength="2" placeholder="DD" autocomplete="bday-day" required></label>
+            </div>
+            <details id="calendar-option" class="date-calendar" hidden>
+              <summary data-i18n="zodiac.calendar">{{zodiac.calendar}}</summary>
+              <input id="calendar" type="date" min="1901-01-01" max="2027-12-31" aria-label="{{zodiac.calendarLabel}}" data-i18n-attr="aria-label:zodiac.calendarLabel">
+            </details>
+          </fieldset>
+          <p id="error" class="error" role="alert" hidden></p>
+          <button type="submit" class="button" aria-haspopup="dialog"><span data-i18n="events.find">{{events.find}}</span> <span aria-hidden="true">→</span></button>
+          <p class="fine" id="privacy" data-i18n="zodiac.privacy">{{zodiac.privacy}}</p>
+        </form>
+      </div>
+    </section>
+
+    <dialog id="result" class="reveal-dialog" aria-labelledby="dialog-title">
+      <header class="reveal-header">
+        <h2 id="dialog-title" data-i18n="zodiac.dialog">{{zodiac.dialog}}</h2>
+        <div class="ttc-masthead-actions">{{switcher}}<button id="close-result" class="reveal-close" type="button" aria-label="{{zodiac.close}}" data-i18n-attr="aria-label:zodiac.close" autofocus>×</button></div>
+        <p class="ttc-dialog-language-status" role="status" data-i18n-switch-status></p>
+      </header>
+      <div id="reveal-scroll" class="reveal-scroll">
+        <div id="reveal-loading" class="reveal-loading" role="status" hidden>
+          <span class="loading-seal" lang="zh-Hans" aria-hidden="true">福</span>
+          <p data-i18n="zodiac.loading">{{zodiac.loading}}</p>
+        </div>
+        <div id="reveal-content" class="reveal-content" hidden>
+          <figure id="postcard" class="postcard"><canvas id="card" width="1080" height="1920" role="img" aria-label="{{zodiac.canvas}}" data-i18n-attr="aria-label:zodiac.canvas"></canvas><figcaption id="card-caption"></figcaption></figure>
+          <div class="result-copy">
+            <p id="result-kicker" class="eyebrow">{{zodiac.result.kicker}}</p>
+            <h3 id="result-heading"><span id="animal-han" lang="zh-Hans"></span> <span id="animal-name"></span></h3>
+            <p id="animal-birth-year"></p>
+            <blockquote class="card-wish"><p id="card-wish-en"></p><p id="card-wish-cn" lang="zh-Hans"></p></blockquote>
+            <p id="animal-description"></p>
+            <p id="boundary-note" class="fine" hidden></p>
+            <h4><span data-i18n="zodiac.three">{{zodiac.three}}</span> · <span lang="zh-Hans">新年三愿</span></h4>
+            <dl id="wishes" class="wishes"></dl>
+            <p class="fine" data-i18n="zodiac.folklore">{{zodiac.folklore}}</p>
+          </div>
+        </div>
+        <div id="celebration" class="celebration" aria-hidden="true"></div>
+      </div>
+      <footer id="reveal-actions" class="reveal-actions" hidden>
+        <div class="actions"><button id="download" class="button" type="button" data-i18n="zodiac.download" disabled>{{zodiac.download}}</button><button id="copy-image" class="button secondary" type="button" data-i18n="zodiac.copyImage" disabled>{{zodiac.copyImage}}</button></div>
+        <button id="copy-wish" class="quiet" type="button" data-i18n="zodiac.copyWish">{{zodiac.copyWish}}</button>
+        <p id="status" class="fine status" role="status" aria-live="polite"></p>
+        <textarea id="manual-wish" aria-label="{{zodiac.manual}}" data-i18n-attr="aria-label:zodiac.manual" readonly hidden></textarea>
+      </footer>
+    </dialog>
+
+    <details class="note">
+      <summary data-i18n="zodiac.faq">{{zodiac.faq}}</summary>
+      <p data-i18n="zodiac.faq1">{{zodiac.faq1}}</p>
+      <p data-i18n="zodiac.faq2">{{zodiac.faq2}}</p>
+      <p><a href="https://www.hko.gov.hk/en/gts/time/conversion.htm" data-i18n="zodiac.calendarRef">{{zodiac.calendarRef}}</a></p>
+    </details>
+  </main>
+  <footer class="wrap footer"><a data-ttc-route="home" href="{{url:home}}#community" data-i18n="zodiac.footer">{{zodiac.footer}}</a><span lang="zh-Hans">新春快乐</span></footer>
+</body>
+</html>

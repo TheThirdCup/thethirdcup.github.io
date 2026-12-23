@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{{home.description}}">
+  <meta name="theme-color" content="#f6efe4">
+  <title>{{home.pageTitle}}</title>
+  <link rel="icon" type="image/png" sizes="128x128" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/css/style.css?v=afc99d31eaa0">
+  <script>
+    // Progressive enhancement: only enable motion when JS + IntersectionObserver
+    // are available and the user has not asked for reduced motion.
+    (function () {
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!reduce && typeof window.IntersectionObserver === 'function') {
+        document.documentElement.classList.add('has-motion');
+      }
+    })();
+  </script>
+  <link rel="preload" as="image" href="/assets/hero-cafe.webp">
+  <link rel="stylesheet" href="/css/living.css?v=09bb43863676">
+  <link rel="stylesheet" href="/css/coffee.css?v=d4cb41951cbf">
+  <link rel="stylesheet" href="/css/library.css?v=92b6f911d606">
+  <link rel="stylesheet" href="/css/christmas.css?v=7f40d40fe038">
+  <script src="/js/christmas.js?v=3e6607a4f3d7"></script>
+  <script defer src="/js/analytics.js?v=ad949cb05893"></script>
+  {{seo}}
+  <link rel="stylesheet" href="/css/i18n.css">
+  {{localeBundle}}
+</head>
+<body>
+  <div class="reading-progress" aria-hidden="true"><span class="reading-progress-bar"></span></div>
+  <a class="skip-link" href="#main">{{home.skip}}</a>
+
+  <div id="top"></div>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="{{home.brandLabel}}" data-umami-event="nav_brand">
+        <img src="/assets/logo.jpg" width="40" height="40" alt="">
+        <span class="brand-name">{{common.brand}}</span>
+      </a>
+      <button class="menu" aria-controls="navigation" aria-expanded="false" aria-label="{{home.menu}}" hidden><span></span><span></span></button>
+      <nav id="navigation" class="site-nav" aria-label="{{home.mainNav}}">
+        <a href="#coffee">{{home.menu}}</a>
+        <a href="#stories" data-umami-event="nav_stories">{{home.stories}}</a>
+        <a href="#origins">{{home.cafe}}</a>
+        <a href="#projects" data-umami-event="nav_projects">{{home.projects}}</a>
+        <a href="#bookshelf" data-umami-event="nav_bookshelf">{{home.bookshelf}}</a>
+        <a href="#community" data-umami-event="nav_community">{{home.community}}</a>
+        <a href="{{url:events}}" data-umami-event="nav_events">{{home.events}}</a>
+        <a href="#about" data-umami-event="nav_about">{{home.about}}</a>
+      </nav>
+      <a class="btn btn-primary nav-join" href="https://github.com/orgs/TheThirdCup/discussions/3" target="_blank" rel="noopener noreferrer" data-umami-event="nav_join">{{home.join}}</a>
+      {{switcher}}
+    </div>
+    <div class="christmas-trim" aria-hidden="true"><span></span></div>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-scene" aria-hidden="true"><div class="window-light"></div></div>
+      <div class="wrap hero-inner">
+        <div class="hero-copy">
+          <p class="kicker">{{home.kicker}}</p>
+          <p class="christmas-note"><span aria-hidden="true">✦</span> {{home.christmas}}</p>
+          <h1 id="hero-title">{{home.heroFirst}}<br>{{home.heroMiddle}} <em>{{home.heroLast}}</em></h1>
+          <p class="hero-sub">{{home.tagline}}</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#coffee" data-umami-event="hero_coffee">{{home.coffee}} <span aria-hidden="true">↓</span></a>
+            <a class="btn btn-ghost" href="#stories" data-umami-event="hero_read_stories">{{home.readStory}}</a>
+            <a class="btn btn-ghost" href="#community" data-umami-event="hero_join_conversation">{{home.chair}}</a>
+          </div>
+          <a class="hero-event" href="{{url:zodiac}}" data-umami-event="zodiac_home_hero_open">
+            <img src="/events/zodiac/tiles/goat.png" width="64" height="64" alt="">
+            <span><span class="event-tag">{{home.lunar}}</span><strong>{{home.findZodiac}}</strong></span>
+            <span class="event-arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+        <div class="atmosphere" hidden>
+          <button id="listen" aria-pressed="false"><span aria-hidden="true">♫</span> <span>{{home.rain}}</span></button>
+          <button id="still" aria-pressed="false">{{home.pause}}</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap" id="coffee"></section>
+
+    <section class="wrap featured-events" aria-labelledby="featured-event-title">
+      <div class="community-event">
+        <img src="/events/zodiac/tiles/goat.png" width="380" height="338" loading="lazy" alt="">
+        <div>
+          <p class="event-tag">{{home.featuredEvent}}</p>
+          <h2 id="featured-event-title">{{home.zodiacTitle}}</h2>
+          <p>{{home.zodiacIntro}}</p>
+          <div class="community-event-links"><a class="btn" href="{{url:zodiac}}" data-umami-event="zodiac_home_featured_open">{{home.makeCard}} <span aria-hidden="true">→</span></a><a class="text-link" href="{{url:events}}" data-umami-event="events_home_featured_list">{{home.allEvents}}</a></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Fresh from the Café -->
+    <section class="section stories-section" id="stories" aria-labelledby="stories-title">
+      <div class="wrap">
+        <div class="section-heading">
+          <div>
+            <p class="kicker">{{home.reading}}</p>
+            <h2 id="stories-title">{{home.fresh}} <svg class="christmas-ornament" aria-hidden="true" focusable="false" width="56" height="56"><use href="/assets/christmas-ornaments.svg#santa"/></svg></h2>
+          </div>
+          <a class="text-link" href="https://dev.to/thethirdcup" target="_blank" rel="noopener noreferrer" data-umami-event="stories_dev">{{home.visitDev}} <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="carousel" role="region" aria-roledescription="{{home.carousel}}" aria-label="{{home.storyLabel}}">
+          <div class="rack">
+            <button class="peek before" aria-label="{{home.prevCover}}" hidden><img alt=""></button>
+            <div id="stories-featured" class="story-featured">
+              <article class="story-card-static">
+                <a class="story-link story-card-featured" href="https://dev.to/thethirdcup/something-new-is-brewing-ai-ego-the-art-of-war-992" target="_blank" rel="noopener noreferrer" data-umami-event="story_featured">
+                  <span class="story-cover"><img src="/assets/story-ai-ego-art-of-war.webp" width="1200" height="630" alt="{{home.warAlt}}"></span>
+                  <span class="story-body"><span class="kicker">{{home.fromCafe}}</span><span class="story-title">Something New Is Brewing: AI, Ego &amp; The Art of War</span><span class="story-excerpt">{{home.warExcerpt}}</span><span class="story-meta">{{home.pickMeta}}</span></span>
+                </a>
+                <a class="byline" href="https://dev.to/xulingfeng">XU LINGFENG ↗</a>
+              </article>
+            </div>
+            <button class="peek after" aria-label="{{home.nextCover}}" hidden><img alt=""></button>
+          </div>
+          <div id="reader-controls" hidden>
+            <button id="archive-open" aria-haspopup="dialog">{{home.browse}}</button>
+            <div class="pager"><span id="position"></span>
+              <button id="previous" aria-label="{{home.prevStory}}">←</button>
+              <button id="playback" aria-label="{{home.pauseRotation}}">Ⅱ</button>
+              <button id="next" aria-label="{{home.nextStory}}">→</button>
+            </div>
+          </div>
+        </div>
+        <p id="story-source" class="story-source" role="status" hidden></p>
+        <aside class="story-picks" aria-labelledby="story-picks-title">
+          <h3 id="story-picks-title">{{home.picks}}</h3>
+          <ul>
+            <li><a href="https://dev.to/thethirdcup/nobody-orders-the-documentation-1m1o">Nobody Orders the Documentation</a><p>{{home.docsExcerpt}}</p></li>
+            <li><a href="https://dev.to/thethirdcup/the-third-cup-my-ai-fixed-the-test-by-skipping-it-51o5">The Third Cup: My AI Fixed the Test by Skipping It</a><p>{{home.testExcerpt}}</p></li>
+          </ul>
+        </aside>
+        <dialog id="archive" aria-labelledby="archive-name">
+          <form method="dialog"><h2 id="archive-name">{{home.index}}</h2><button aria-label="{{home.closeIndex}}">×</button></form>
+          <input id="filter" type="search" aria-label="{{home.search}}" placeholder="{{home.search}}" autofocus>
+          <div id="matches" role="status"></div><div id="results"></div>
+        </dialog>
+        <div id="guest-table" hidden>
+          <div class="guests">
+            <h3 class="kicker">{{home.guests}}</h3>
+            <button id="another-round" aria-controls="stories-secondary" data-umami-event="guest_round">{{home.another}} <span aria-hidden="true">↻</span></button>
+          </div>
+          <div id="stories-secondary" class="story-grid" aria-live="polite" aria-atomic="true"></div>
+        </div>
+        <noscript>
+          <p class="noscript-note">{{home.archive}} <a href="https://dev.to/thethirdcup" target="_blank" rel="noopener noreferrer">{{home.onDev}}</a>.</p>
+        </noscript>
+      </div>
+    </section>
+
+    <section id="voices" class="wrap voices" aria-labelledby="voices-title" hidden>
+      <p class="kicker">{{home.around}}</p>
+      <h2 id="voices-title"><span id="story-count"></span> <span id="voice-count"></span> <em>{{home.oneCafe}}</em></h2>
+      <p class="voices-intro">{{home.writerIntro}}</p>
+      <ul id="writers"></ul>
+      <a class="seat" href="#community">{{home.moreSeat}} <span aria-hidden="true">→</span></a>
+    </section>
+    <dialog id="writer-card" aria-labelledby="writer-name">
+      <form method="dialog"><p class="kicker">{{home.around}}</p><button aria-label="{{home.closeProfile}}">×</button></form>
+      <h2 id="writer-name"></h2><p id="writer-total"></p>
+      <div id="writer-posts"></div>
+      <button id="writer-more">{{home.allStories}}</button>
+      <a id="writer-link" class="text-link" target="_blank" rel="noopener noreferrer" data-umami-event="writer_profile">{{home.visitProfile}}</a>
+    </dialog>
+    <aside class="wrap overheard" aria-label="{{home.discussionTopics}}">
+      <div><p class="kicker">{{home.questions}}</p><h2>{{home.overheard}}</h2></div>
+      <a href="https://dev.to/thethirdcup/the-third-cup-less-is-more-2005#comments">{{home.unknown}}<small>{{home.lessLink}}</small></a>
+      <a href="https://dev.to/thethirdcup/nobody-orders-the-documentation-1m1o#comments">{{home.docsQuestion}}<small>Nobody Orders the Documentation ↗</small></a>
+    </aside>
+    <section class="section origins" id="origins" aria-labelledby="origins-title">
+      <div class="wrap split"><div><p class="kicker">{{home.origins}}</p>
+        <h2 id="origins-title">{{home.before}} <svg class="christmas-ornament" aria-hidden="true" focusable="false" width="56" height="56"><use href="/assets/christmas-ornaments.svg#reindeer"/></svg></h2>
+        <p>{{home.regulars}}</p>
+        <p>{{home.storiesLater}}</p>
+        <a class="text-link" href="https://dev.to/xulingfeng/series/41202">{{home.read36}}</a>
+        <a class="text-link" href="https://dev.to/thethirdcup/something-new-is-brewing-ai-ego-the-art-of-war-992">{{home.warPreview}}</a></div>
+        <figure><figcaption>Half-Protocol &nbsp; / &nbsp; Self-audit</figcaption>
+          <blockquote>{{home.waiting}}<br><br>{{home.waitingWork}}</blockquote>
+          <a href="https://dev.to/xulingfeng/stratagems-36-they-finished-their-coffee-the-ai-still-has-no-answer-4igh">{{home.finalEntry}}</a></figure>
+      </div>
+    </section>
+
+    <!-- Projects -->
+    <section class="section project-section" id="projects" aria-labelledby="projects-title">
+      <div class="wrap project-inner">
+        <div class="project-visual">
+          <a href="/assets/translator-demo.webp" target="_blank" aria-label="{{home.translatorZoom}}"><img src="/assets/translator-demo.webp" width="1600" height="684" loading="lazy" alt="{{home.translatorAlt}}"></a>
+          <div class="demo" hidden><div class="modes" role="group" aria-label="{{home.translationExample}}"><button aria-pressed="false">{{home.original}}</button><button aria-pressed="true">{{home.bilingual}}</button><button aria-pressed="false">{{home.translated}}</button></div>
+            <p aria-live="polite"><span>Lena arrived earlier than usual today.</span> <span lang="zh-CN">莉娜今天来得比平时早。</span></p></div>
+        </div>
+        <div class="project-copy">
+          <p class="kicker">{{home.workshop}}</p>
+          <h2 id="projects-title">Local Translator <svg class="christmas-ornament" aria-hidden="true" focusable="false" width="56" height="56"><use href="/assets/christmas-ornaments.svg#gift"/></svg></h2>
+          <div class="release-meta">
+            <span id="release-version" hidden></span>
+            <time id="release-date" hidden></time>
+            <a id="release-notes" class="text-link" href="https://github.com/TheThirdCup/local-translator/releases/latest">{{home.latestRelease}}</a>
+          </div>
+          <p>{{home.translator1}}</p>
+          <p>{{home.translator2}}</p>
+          <div class="project-actions">
+            <a id="release-download" class="btn btn-primary" href="https://github.com/TheThirdCup/local-translator/releases/latest">{{home.extension}}</a>
+            <a class="text-link" href="https://github.com/TheThirdCup/local-translator" data-umami-event="project_local_translator">GitHub ↗</a>
+            <a class="text-link" href="https://dev.to/thethirdcup/i-just-wanted-a-browser-translator-that-felt-right-4dki" data-umami-event="project_explore">{{home.projectStory}}</a>
+          </div>
+        </div>
+      </div>
+      <article class="wrap relay-project" aria-labelledby="relay-title">
+        <div class="relay-copy">
+          <p class="kicker">{{home.betaKicker}}</p>
+          <h3 id="relay-title">Cup Relay</h3>
+          <p>{{home.relay1}}</p>
+          <p class="relay-note">{{home.relay2}}</p>
+        </div>
+        <div class="project-actions">
+          <a class="btn" href="https://github.com/TheThirdCup/cup-relay/releases" data-umami-event="project_cup_relay_beta">{{home.betaReleases}}</a>
+          <a class="text-link" href="https://github.com/TheThirdCup/cup-relay/blob/main/README.en.md#install">{{home.install}}</a>
+        </div>
+      </article>
+    </section>
+
+    <!-- Bookshelf -->
+    <section class="section section-tint bookshelf-section" id="bookshelf" aria-labelledby="bookshelf-title">
+      <div class="wrap">
+        <h2 id="bookshelf-title">{{home.baristaBooks}} <svg class="christmas-ornament" aria-hidden="true" focusable="false" width="56" height="56"><use href="/assets/christmas-ornaments.svg#stocking"/></svg></h2>
+        <p class="section-intro"><em>{{home.stayed}}</em></p>
+
+        <p class="shelf-label">{{home.recommended}}</p>
+        <div class="bookshelf-scroll">
+          <div class="book-shelf">
+            <a class="book" href="https://en.wikipedia.org/wiki/I_Ching" target="_blank" rel="noopener noreferrer" data-umami-event="shelf_01_iching">
+              <span class="book-cover" aria-hidden="true"><span class="book-en">The I Ching</span><span class="book-zh">易经</span></span>
+              <span class="book-name">{{home.book1}}</span>
+            </a>
+            <a class="book" href="https://en.wikipedia.org/wiki/Tao_Te_Ching" target="_blank" rel="noopener noreferrer" data-umami-event="shelf_02_tao">
+              <span class="book-cover" aria-hidden="true"><span class="book-en">Tao Te Ching</span><span class="book-zh">道德经</span></span>
+              <span class="book-name">{{home.book2}}</span>
+            </a>
+            <a class="book" href="https://en.wikipedia.org/wiki/The_Art_of_War" target="_blank" rel="noopener noreferrer" data-umami-event="shelf_03_art_of_war">
+              <span class="book-cover" aria-hidden="true"><span class="book-en">The Art of War</span><span class="book-zh">孙子兵法</span></span>
+              <span class="book-name">{{home.book3}}</span>
+            </a>
+            <a class="book" href="https://en.wikipedia.org/wiki/Analects" target="_blank" rel="noopener noreferrer" data-umami-event="shelf_04_analects">
+              <span class="book-cover" aria-hidden="true"><span class="book-en">The Analects</span><span class="book-zh">论语</span></span>
+              <span class="book-name">{{home.book4}}</span>
+            </a>
+            <a class="book" href="https://en.wikipedia.org/wiki/Heart_Sutra" target="_blank" rel="noopener noreferrer" data-umami-event="shelf_05_heart_sutra">
+              <span class="book-cover" aria-hidden="true"><span class="book-en">The Heart Sutra</span><span class="book-zh">心经</span></span>
+              <span class="book-name">{{home.book5}}</span>
+            </a>
+            <a class="book" href="https://en.wikipedia.org/wiki/Bhagavad_Gita" target="_blank" rel="noopener noreferrer" data-umami-event="shelf_06_bhagavad_gita">
+              <span class="book-cover" aria-hidden="true"><span class="book-en">The Bhagavad Gita</span><span class="book-zh">薄伽梵歌</span></span>
+              <span class="book-name">{{home.book6}}</span>
+            </a>
+            <a class="book" href="https://en.wikipedia.org/wiki/Thirty-Six_Stratagems" target="_blank" rel="noopener noreferrer" data-umami-event="shelf_07_36_stratagems">
+              <span class="book-cover" aria-hidden="true"><span class="book-en">The Thirty-Six Stratagems</span><span class="book-zh">三十六计</span></span>
+              <span class="book-name">{{home.book7}}</span>
+            </a>
+            <a class="book" href="https://en.wikipedia.org/wiki/Das_Kapital" target="_blank" rel="noopener noreferrer" data-umami-event="shelf_08_capital">
+              <span class="book-cover" aria-hidden="true"><span class="book-en">Capital</span><span class="book-zh">资本论</span></span>
+              <span class="book-name">{{home.book8}}</span>
+            </a>
+            <a class="book" href="https://en.wikipedia.org/wiki/On_War" target="_blank" rel="noopener noreferrer" data-umami-event="shelf_09_on_war">
+              <span class="book-cover" aria-hidden="true"><span class="book-en">On War</span><span class="book-zh">战争论</span></span>
+              <span class="book-name">{{home.book9}}</span>
+            </a>
+            <a class="book" href="https://en.wikipedia.org/wiki/Selected_Works_of_Mao_Tse-Tung" target="_blank" rel="noopener noreferrer" data-umami-event="shelf_10_mao">
+              <span class="book-cover" aria-hidden="true"><span class="book-en">Selected Works of Mao Tse-tung</span><span class="book-zh">毛泽东选集</span></span>
+              <span class="book-name">{{home.book10}}</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="shelf-controls" hidden><button aria-label="{{home.previousBooks}}">←</button><span>{{home.slide}}</span><button aria-label="{{home.moreBooks}}">→</button></div>
+        <h3 class="shelf-label shelf-label-spaced">{{home.byBarista}}</h3>
+        <div class="own-book">
+          <div class="own-book-covers">
+            <img src="/assets/ai-ego-regret-cover.jpg" width="938" height="1500" loading="lazy" alt="{{home.bookAlt}}" class="own-book-cover">
+            <img src="/assets/ai-ego-regret-hardcover.jpg" width="1000" height="1491" loading="lazy" alt="{{home.bookHardAlt}}" class="own-book-cover">
+          </div>
+          <div class="own-book-info">
+            <h4>AI, Ego &amp; Regret</h4>
+            <p>{{home.failureModes}}</p>
+            <div class="edition-links">
+              <a class="btn btn-primary" href="https://www.amazon.com/dp/B0HGYGC5DC" target="_blank" rel="noopener noreferrer" data-umami-event="book_kindle">{{home.kindle}}</a>
+              <a class="btn btn-ghost" href="https://www.amazon.com/dp/B0HH3K8YY9" target="_blank" rel="noopener noreferrer" data-umami-event="book_hardcover">{{home.hardcover}}</a>
+              <a class="btn btn-ghost" href="https://www.amazon.com/dp/B0HGX7KM1B" target="_blank" rel="noopener noreferrer" data-umami-event="book_paperback">{{home.paperback}}</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pull Up a Chair (Community + Contribute merged) -->
+    <section class="section community-section" id="community" aria-labelledby="community-title">
+      <div class="wrap">
+        <div class="section-heading">
+          <div>
+            <p class="kicker">{{home.community}}</p>
+            <h2 id="community-title">{{home.chair}} <svg class="christmas-ornament" aria-hidden="true" focusable="false" width="56" height="56"><use href="/assets/christmas-ornaments.svg#tree"/></svg></h2>
+          </div>
+          <p class="section-intro">{{home.room}}</p>
+        </div>
+        <div class="chair-grid">
+          <a class="chair-card" href="https://github.com/orgs/TheThirdCup/discussions/categories/story-seeds" target="_blank" rel="noopener noreferrer" data-umami-event="story_seeds_share">
+            <span class="chair-icon" aria-hidden="true">✍</span>
+            <h3>{{home.share}}</h3>
+            <p>{{home.shareIntro}}</p>
+            <span class="chair-link">{{home.seeds}}</span>
+          </a>
+          <a class="chair-card" href="https://github.com/orgs/TheThirdCup/discussions" target="_blank" rel="noopener noreferrer" data-umami-event="community_discussions">
+            <span class="chair-icon" aria-hidden="true">☕</span>
+            <h3>{{home.joinChat}}</h3>
+            <p>{{home.joinChatIntro}}</p>
+            <span class="chair-link">{{home.discussions}}</span>
+          </a>
+          <a class="chair-card" href="https://github.com/TheThirdCup" target="_blank" rel="noopener noreferrer" data-umami-event="community_github">
+            <span class="chair-icon" aria-hidden="true">🛠</span>
+            <h3>{{home.build}}</h3>
+            <p>{{home.buildIntro}}</p>
+            <span class="chair-link">{{home.explore}}</span>
+          </a>
+          <a class="chair-card" href="https://dev.to/thethirdcup" target="_blank" rel="noopener noreferrer" data-umami-event="community_dev">
+            <span class="chair-icon" aria-hidden="true">📖</span>
+            <h3>{{home.hang}}</h3>
+            <p>{{home.hangIntro}}</p>
+            <span class="chair-link">{{home.visitDevArrow}}</span>
+          </a>
+        </div>
+        <div class="community-note">
+          <p>{{home.notRequired}}</p>
+          <a class="text-link" href="https://github.com/orgs/TheThirdCup/discussions/3">{{home.askJoin}}</a>
+          <a class="text-link" href="https://github.com/TheThirdCup/local-translator/issues">{{home.translatorIssue}}</a>
+          <a class="text-link" href="https://github.com/TheThirdCup/cup-relay/issues">{{home.relayIssue}}</a>
+          <p>{{home.seedsPrivacy}}</p>
+          <a class="text-link" href="https://github.com/orgs/TheThirdCup/discussions/2" target="_blank" rel="noopener noreferrer" data-umami-event="story_seeds_note">{{home.seedsRules}}</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- About -->
+    <section class="section about-section" id="about" aria-labelledby="about-title">
+      <div class="wrap about-inner">
+        <div class="about-copy">
+          <p class="kicker">{{home.baristaNote}}</p>
+          <h2 id="about-title">{{home.onMe}} <svg class="christmas-ornament" aria-hidden="true" focusable="false" width="56" height="56"><use href="/assets/christmas-ornaments.svg#gift"/></svg></h2>
+          <p>{{home.baristaBody}}</p>
+          <p class="about-contact">{{home.contact}} <a href="mailto:xulingfengcn@gmail.com" data-umami-event="about_email">xulingfengcn@gmail.com</a> ☕</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-support">
+        <h2 id="support-title" class="sr-only">{{home.support}}</h2>
+        <p class="support-prompt">{{home.enjoyed}}</p>
+        <a href="https://ko-fi.com/xulingfeng" target="_blank" rel="noopener noreferrer" data-umami-event="support_kofi">
+          <img src="/assets/support-my-writing.webp" width="1945" height="808" loading="lazy" alt="{{home.supportAlt}}">
+        </a>
+      </div>
+      <p class="footer-tagline">{{home.tagline}}</p>
+      <nav class="footer-links" aria-label="{{home.footerNav}}">
+        <a href="https://dev.to/thethirdcup" target="_blank" rel="noopener noreferrer" data-umami-event="footer_dev">DEV</a>
+        <a href="https://github.com/TheThirdCup" target="_blank" rel="noopener noreferrer" data-umami-event="footer_github">GitHub</a>
+        <a href="https://github.com/orgs/TheThirdCup/discussions" target="_blank" rel="noopener noreferrer" data-umami-event="footer_community">{{home.community}}</a>
+        <a href="https://github.com/orgs/TheThirdCup/discussions/3" target="_blank" rel="noopener noreferrer" data-umami-event="footer_join">{{home.joinCommunity}}</a>
+        <a href="mailto:xulingfengcn@gmail.com" data-umami-event="footer_email">{{home.email}}</a>
+      </nav>
+       <p class="footer-copy">{{home.footer}}</p>
+    </div>
+  </footer>
+
+  <script src="/js/stories.js?v=66a21ac36303"></script>
+  <script src="/js/catalog.js?v=e0128fdf2412"></script>
+  <script src="/js/guests.js?v=211fb27ac0cc"></script>
+  <script src="/js/coffee.js?v=bffe53295da9"></script>
+  <script src="/js/library.js?v=dbe642b7821e"></script>
+  <script src="/js/main.js?v=d831e3f41b5d"></script>
+  <script src="/js/release.js?v=f67af0b3e45b"></script>
+</body>
+</html>

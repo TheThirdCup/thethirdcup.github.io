@@ -3,6 +3,9 @@
 
 (function () {
   'use strict';
+  const {lang,t:translate}=globalThis.TTC_I18N;
+  const t=(key,params)=>translate(`ui.${key}`,params);
+  const localAsset=path=>path&&!/^[a-z]+:/i.test(path)&&!path.startsWith('/')?`/${path}`:path;
 
   var externalLinks = document.querySelectorAll('a[target="_blank"]');
   externalLinks.forEach(function (link) {
@@ -15,12 +18,12 @@
   var featuredHost = document.getElementById('stories-featured');
   var secondaryHost = document.getElementById('stories-secondary');
 
+  const dateFormat = new Intl.DateTimeFormat(lang,{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
   function fmtDate(iso) {
-    var parts = String(iso).split('-');
-    if (parts.length !== 3) return iso;
-    var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    return months[parseInt(parts[1], 10) - 1] + ' ' + parseInt(parts[2], 10) + ', ' + parts[0];
+    const date = new Date(iso);
+    return Number.isFinite(date.getTime()) ? dateFormat.format(date) : iso;
   }
+  const minutes = count => t('minutes',{count});
 
   function makeCard(story, large) {
     var card = document.createElement('a');
@@ -33,8 +36,8 @@
     var cover = document.createElement('span');
     cover.className = 'story-cover';
     var img = document.createElement('img');
-    img.src = story.image || 'assets/hero-cafe.webp';
-    img.onerror = () => { img.onerror = null; img.src = 'assets/hero-cafe.webp'; };
+    img.src = localAsset(story.image) || '/assets/hero-cafe.webp';
+    img.onerror = () => { img.onerror = null; img.src = '/assets/hero-cafe.webp'; };
     img.alt = story.imageAlt || story.title;
     img.width = 1200;
     img.height = 630;
@@ -51,10 +54,10 @@
     excerpt.textContent = story.excerpt;
     var meta = document.createElement('span');
     meta.className = 'story-meta';
-    meta.textContent = fmtDate(story.date) + (story.minutes ? '  ·  ' + story.minutes + ' min read' : '');
+    meta.textContent = fmtDate(story.date) + (story.minutes ? '  ·  ' + minutes(story.minutes) : '');
     if (large) {
       var pick = document.createElement('span');
-      pick.className = 'kicker'; pick.textContent = story.featured ? 'The barista’s pick' : 'From the café'; body.appendChild(pick);
+      pick.className = 'kicker'; pick.textContent = t(story.featured?'pick':'fromCafe'); body.appendChild(pick);
     }
     body.appendChild(title);
     body.appendChild(excerpt);
@@ -78,7 +81,10 @@
 
   const catalog = window.CAFE_POSTS?.length ? window.CAFE_POSTS : stories;
   const itemsByUrl = new Map(stories.map(s => [s.url, s]));
-  let slides = catalog.map(s => ({ ...s, ...itemsByUrl.get(s.url) }));
+  let slides = catalog.map(s => {
+    const pick=itemsByUrl.get(s.url);
+    return {...s,...pick,...(pick&&lang==='zh-CN'?{excerpt:translate(`home.${pick.event==='story_featured'?'warExcerpt':pick.event==='story_docs'?'docsExcerpt':'testExcerpt'}`)}:{})};
+  });
   const get = id => document.getElementById(id);
   const round = get('another-round');
   let edition, manual = false, showing = [];
@@ -120,7 +126,7 @@
   hero.dataset.hour = hour < 6 || hour >= 21 ? 'night' : hour < 11 ? 'morning' : hour < 17 ? 'day' : 'evening';
   function setQuiet(value) {
     document.body.classList.toggle('quiet',value);
-    still.textContent = value ? 'Resume motion' : 'Pause motion';
+    still.textContent = t(value?'resume':'pause');
     still.setAttribute('aria-pressed',String(value));
     schedule();
   }
@@ -147,8 +153,8 @@
       const on=listen.getAttribute('aria-pressed')!=='true';
       if(on) await audio.resume(); else await audio.suspend();
       listen.setAttribute('aria-pressed',String(on));
-      listen.lastElementChild.textContent=on?'Stop rain':'Rain sounds';
-    } catch {listen.textContent='Audio unavailable';listen.disabled=true;}
+      listen.lastElementChild.textContent=t(on?'stopRain':'rain');
+    } catch {listen.textContent=t('audio');listen.disabled=true;}
   };
   const sides=[document.querySelector('.before'),document.querySelector('.after')];
   function previews(){
@@ -157,9 +163,9 @@
       if(button.hidden)return;
       const item=slides[(index+(i?1:-1)+slides.length)%slides.length];
       const img=button.querySelector('img');
-      img.onerror=()=>{img.onerror=null;img.src='assets/hero-cafe.webp'};
-      img.src=item.image||'assets/hero-cafe.webp';
-      button.setAttribute('aria-label',(i?'Next: ':'Previous: ')+item.title);
+       img.onerror=()=>{img.onerror=null;img.src='/assets/hero-cafe.webp'};
+       img.src=localAsset(item.image)||'/assets/hero-cafe.webp';
+      button.setAttribute('aria-label',t(i?'next':'previous',{title:item.title}));
       button.onclick=()=>move(i?1:-1);
     });
   }
@@ -169,7 +175,7 @@
     controls.classList.toggle('running', running);
     const paused = stopped || document.body.classList.contains('quiet');
     playback.textContent = paused ? '▶' : 'Ⅱ';
-    playback.setAttribute('aria-label', paused ? 'Play stories' : 'Pause rotation');
+    playback.setAttribute('aria-label', t(paused?'play':'pauseRotation'));
     playback.title = playback.getAttribute('aria-label');
     featuredHost.setAttribute('aria-live', stopped ? 'polite' : 'off');
     if (running) timer = setTimeout(() => render(index + 1), slideDuration);
@@ -237,15 +243,15 @@
   function search(){
     const q=filter.value.toLowerCase().trim();
     const found=slides.filter(s=>[s.title,s.author,s.profile].join(' ').toLowerCase().includes(q));
-    get('matches').textContent=found.length+' of '+slides.length+' stories';
+    get('matches').textContent=t('matches',{found:found.length,total:slides.length});
     get('results').replaceChildren(...found.map(s=>{
       const link=document.createElement('a');
       link.href=s.url; link.target='_blank'; link.rel='noopener noreferrer';link.textContent=s.title;
-      const info=document.createElement('small'); info.textContent=s.author+' · '+fmtDate(s.date)+' · '+s.minutes+' min read';
+      const info=document.createElement('small'); info.textContent=s.author+' · '+fmtDate(s.date)+' · '+minutes(s.minutes);
       link.append(info);return link;
     }));
   }
-  get('archive-open').textContent='Browse all '+slides.length+' stories';
+  get('archive-open').textContent=t('browse',{count:slides.length});
   get('archive-open').onclick=()=>{filter.value='';search();archive.showModal();schedule();};
   archive.onclose=schedule; filter.oninput=search;
 
@@ -254,14 +260,14 @@
     const posts=slides.filter(s=>s.profile?.toLowerCase()===key);
     if(!posts.length)return;
     get('writer-name').textContent=posts[0].author;
-    get('writer-total').textContent=posts.length+(posts.length===1?' story':' stories')+' at The Third Cup';
+    get('writer-total').textContent=t(posts.length===1?'writerOne':'writerMany',{count:posts.length});
     get('writer-link').href='https://dev.to/'+posts[0].profile;
     const more=get('writer-more');
     const show=count=>{
       get('writer-posts').replaceChildren(...posts.slice(0,count).map(s=>{
         const a=document.createElement('a');a.href=s.url;a.target='_blank';a.rel='noopener noreferrer';
         a.textContent=s.title;
-        const meta=document.createElement('small');meta.textContent=fmtDate(s.date)+' · '+s.minutes+' min read ↗';
+        const meta=document.createElement('small');meta.textContent=fmtDate(s.date)+' · '+minutes(s.minutes)+' ↗';
         a.append(meta);return a;
       }));
       more.hidden=posts.length<=count;
@@ -320,8 +326,8 @@
       i++;
     }
     for (const [key,li] of links) if (!writers.has(key)) li.remove();
-    get('story-count').textContent = posts.length + (posts.length === 1 ? ' story.' : ' stories.');
-    get('voice-count').textContent = writers.size + (writers.size === 1 ? ' voice.' : ' voices.');
+    get('story-count').textContent = t(posts.length===1?'storyOne':'storyMany',{count:posts.length});
+    get('voice-count').textContent = t(writers.size===1?'voiceOne':'voiceMany',{count:writers.size});
     get('voices').hidden = !writers.size;
   }
   showWriters(slides);
@@ -333,12 +339,7 @@
   function setStorySource(source) {
     controls.dataset.source = source;
     const note = get('story-source');
-    note.textContent = {
-      loading: 'Checking DEV for the latest stories…',
-      dev: 'Story index updated from DEV.',
-      snapshot: 'DEV is unavailable. Showing the bundled snapshot.',
-      'last-good': 'DEV is unavailable. Showing the last successful update.'
-    }[source];
+    note.textContent = t(source);
     note.hidden = false;
   }
   setStorySource('loading');
@@ -367,7 +368,7 @@
             profile:encodeURIComponent(a.user.username), date:a.published_at.slice(0,10),
             avatar:a.user.profile_image_90?.startsWith('https://media2.dev.to/') ? a.user.profile_image_90 : undefined,
             published:Date.parse(a.published_at), minutes:a.reading_time_minutes,
-            excerpt:pick?.excerpt || String(a.description || '').trim(),
+            excerpt:(pick&&lang==='zh-CN'?translate(`home.${pick.event==='story_featured'?'warExcerpt':pick.event==='story_docs'?'docsExcerpt':'testExcerpt'}`):pick?.excerpt) || String(a.description || '').trim(),
             image:pick?.image || (a.cover_image?.startsWith('https://media2.dev.to/') ? a.cover_image : ''),
             imageAlt:pick?.imageAlt,
             event:pick?.event || 'story_carousel', featured:pick?.featured
@@ -390,7 +391,7 @@
         previews();
         get('position').textContent = String(index+1).padStart(2,'0')+' / '+slides.length;
       } else render(0);
-      get('archive-open').textContent = 'Browse all '+slides.length+' stories';
+      get('archive-open').textContent = t('browse',{count:slides.length});
       if (archive.open) search();
       firstFetch = false;
       setStorySource('dev');

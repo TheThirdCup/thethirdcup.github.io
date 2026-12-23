@@ -7,7 +7,32 @@ const form = $('finder');
 const dialog = $('result');
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const fields = ['year', 'month', 'day'].map($);
-const months = new Intl.DateTimeFormat('en', {month:'long', day:'numeric', timeZone:'UTC'});
+const t = (key, params) => TTC_I18N.t(`zodiac.ui.${key}`, params);
+let presentation = null, errorMessage = null, statusKey = null;
+function setStatus(key) { statusKey = key; $('status').textContent = key ? t(key) : ''; }
+function renderLocale() {
+  if (errorMessage) $('error').textContent = t(...errorMessage);
+  if (statusKey) setStatus(statusKey);
+  if (!presentation) return;
+  const {animal, year, month, newYear, previousYear, special} = presentation;
+  const name = TTC_I18N.t(`zodiac.animal.${animal.key}`);
+  $('result-kicker').textContent = special ? t('special') : TTC_I18N.t('zodiac.result.kicker');
+  $('animal-han').textContent = animal.han;
+  $('animal-han').hidden = name === animal.han;
+  $('animal-name').textContent = name;
+  $('animal-birth-year').textContent = t('birth', {animal:name});
+  $('animal-description').textContent = TTC_I18N.t(`zodiac.description.${animal.key}`);
+  const boundary = $('boundary-note');
+  boundary.hidden = month > 2;
+  if (!boundary.hidden) {
+    const date = new Intl.DateTimeFormat(TTC_I18N.lang, {month:'long',day:'numeric',timeZone:'UTC'})
+      .format(new Date(Date.UTC(year, Math.floor(newYear / 100) - 1, newYear % 100)));
+    boundary.textContent = t(previousYear ? 'before' : 'after', {year,date});
+  }
+  $('card-caption').textContent = special ? t('specialCaption') : t('caption', {animal:name});
+  $('card').setAttribute('aria-label', t('canvasLabel', {animal:name,wish:wishText}));
+}
+window.addEventListener('ttc:locale', renderLocale);
 let latest = 0;
 let current = null;
 let wishText = '';
@@ -41,6 +66,7 @@ dialog.addEventListener('close', () => {
   if (dialog.open) return;
   latest++;
   current = null;
+  presentation = null;
   $('celebration').replaceChildren();
 });
 
@@ -59,14 +85,16 @@ function celebrate(special) {
 }
 
 function clearError() {
+  errorMessage = null;
   $('error').hidden = true;
   for (const input of fields) {
     input.removeAttribute('aria-invalid');
     input.removeAttribute('aria-describedby');
   }
 }
-function error(message, input) {
-  $('error').textContent = message;
+function error(key, input, params) {
+  errorMessage = [key, params];
+  $('error').textContent = t(key, params);
   $('error').hidden = false;
   input.setAttribute('aria-invalid', 'true');
   input.setAttribute('aria-describedby', 'error');
@@ -88,10 +116,10 @@ form.addEventListener('submit', async event => {
   clearError();
   const [yearText, monthText, dayText] = fields.map(field => field.value.trim());
   const [year, month, day] = [yearText, monthText, dayText].map(Number);
-  if (!/^\d{4}$/.test(yearText) || year < 1901 || year > 2027) return error('Enter a year from 1901 to 2027.', fields[0]);
-  if (!/^\d{1,2}$/.test(monthText) || month < 1 || month > 12) return error('Enter a month from 1 to 12.', fields[1]);
+  if (!/^\d{4}$/.test(yearText) || year < 1901 || year > 2027) return error('year', fields[0]);
+  if (!/^\d{1,2}$/.test(monthText) || month < 1 || month > 12) return error('month', fields[1]);
   const result = zodiacFor(year, month, day);
-  if (!/^\d{1,2}$/.test(dayText) || !result) return error(`Enter a day from 1 to ${daysInMonth(year, month)} for this month.`, fields[2]);
+  if (!/^\d{1,2}$/.test(dayText) || !result) return error('day', fields[2], {max:daysInMonth(year, month)});
   const {newYear, previousYear} = result;
   const animal = drawWishes(result.animal, lastDraw.get(result.animal.key));
   const nickname = $('nickname').value.replace(/[\p{Cc}\u202a-\u202e\u2066-\u2069]/gu, '').trim().replace(/\s+/gu, ' ');
@@ -102,23 +130,13 @@ form.addEventListener('submit', async event => {
   preview.getContext('2d')?.clearRect(0, 0, preview.width, preview.height);
   $('download').disabled = $('copy-image').disabled = true;
   $('manual-wish').hidden = true;
-  $('status').textContent = '';
+  setStatus(null);
   $('celebration').replaceChildren();
   $('reveal-loading').hidden = false;
   $('reveal-content').hidden = $('reveal-actions').hidden = true;
   $('postcard').hidden = true;
   dialog.classList.toggle('special-reveal', special);
-  $('result-kicker').textContent = special ? '02 / It’s your zodiac year!' : '02 / Your animal';
-  $('animal-han').textContent = animal.han;
-  $('animal-name').textContent = animal.name;
-  $('animal-birth-year').textContent = `You were born in the Year of the ${animal.name}.`;
-  $('animal-description').textContent = animal.description;
-  const boundary = $('boundary-note');
-  boundary.hidden = +month > 2;
-  if (!boundary.hidden) {
-    const date = months.format(new Date(Date.UTC(+year, Math.floor(newYear / 100) - 1, newYear % 100)));
-    boundary.textContent = `Chinese New Year began on ${date} in ${year}. Your birthday ${previousYear ? 'falls before it, so your animal comes from the previous lunar year' : 'falls on or after it, so your animal comes from the new lunar year'}.`;
-  }
+  presentation = {animal, year, month, newYear, previousYear, special};
   $('wishes').replaceChildren(...animal.wishes.map((wish, i) => {
     const row = document.createElement('div');
     const dt = document.createElement('dt');
@@ -139,8 +157,7 @@ form.addEventListener('submit', async event => {
   wishText = [mainWish, ...animal.wishes.map((wish, i) => `${wishThemes[i].join(' · ')}\n${wish}\n${animal.wishesCn[i]}`)].join('\n\n');
   $('card-wish-en').textContent = animal.wish;
   $('card-wish-cn').textContent = animal.cn;
-  $('card-caption').textContent = special ? 'Goat · Zodiac Year Special Edition' : `${animal.name} · Lunar New Year 2027`;
-  preview.setAttribute('aria-label', `Illustrated ${animal.name} postcard. ${wishText}`);
+  renderLocale();
   if (!dialog.open) dialog.showModal();
   $('reveal-scroll').scrollTop = 0;
   try {
@@ -155,13 +172,13 @@ form.addEventListener('submit', async event => {
     current = {getPng, key: animal.key};
     $('postcard').hidden = false;
     $('download').disabled = $('copy-image').disabled = false;
-    $('status').textContent = 'Your postcard is ready.';
+    setStatus('ready');
   } catch (exception) {
-    if (serial === latest && dialog.open) $('status').textContent = 'This browser couldn’t make the image. You can still copy the wish.';
+    if (serial === latest && dialog.open) setStatus('failed');
     console.error(exception);
   } finally {
     if (serial === latest && dialog.open) {
-      const status = $('status').textContent;
+      const status = statusKey;
       $('status').textContent = '';
       $('reveal-loading').hidden = true;
       $('reveal-content').hidden = $('reveal-actions').hidden = false;
@@ -170,7 +187,7 @@ form.addEventListener('submit', async event => {
         track('zodiac_card_generated');
         celebrate(special);
       }
-      requestAnimationFrame(() => { if (serial === latest && dialog.open && !$('status').textContent) $('status').textContent = status; });
+      requestAnimationFrame(() => { if (serial === latest && dialog.open && !$('status').textContent) setStatus(status); });
     }
   }
 });
@@ -181,7 +198,7 @@ $('download').addEventListener('click', async () => {
   track('zodiac_download_click');
   const button = $('download');
   button.disabled = true;
-  $('status').textContent = 'Preparing your PNG…';
+  setStatus('prepare');
   try {
     const blob = await card.getPng();
     if (current !== card || !dialog.open) return;
@@ -193,9 +210,9 @@ $('download').addEventListener('click', async () => {
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 30_000);
-    $('status').textContent = 'PNG download started.';
+    setStatus('downloaded');
   } catch {
-    if (current === card && dialog.open) $('status').textContent = 'Couldn’t prepare the PNG. Try downloading again.';
+    if (current === card && dialog.open) setStatus('downloadFailed');
   } finally {
     if (current === card && dialog.open) button.disabled = false;
   }
@@ -214,9 +231,9 @@ $('copy-image').addEventListener('click', async () => {
     png.catch(() => {});
     await navigator.clipboard.write([new ClipboardItem({'image/png': png})]);
     track('zodiac_copy_image_success');
-    if (serial === latest) $('status').textContent = 'Image copied. Paste it into a chat or post.';
+    if (serial === latest) setStatus('copied');
   } catch {
-    if (serial === latest) $('status').textContent = 'Image copying isn’t available here. Use Download PNG instead.';
+    if (serial === latest) setStatus('copyUnavailable');
   } finally {
     if (current === card && dialog.open) button.disabled = false;
   }
@@ -230,13 +247,13 @@ $('copy-wish').addEventListener('click', async () => {
     track('zodiac_copy_wish_success');
     if (serial !== latest) return;
     manual.hidden = true;
-    $('status').textContent = 'Wish copied.';
+    setStatus('wishCopied');
   } catch {
     if (serial !== latest) return;
     manual.hidden = false;
     manual.value = wishText;
     manual.focus();
     manual.select();
-    $('status').textContent = 'Use your device’s copy command to copy the selected wish.';
+    setStatus('manual');
   }
 });
