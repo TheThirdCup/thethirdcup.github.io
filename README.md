@@ -1,6 +1,6 @@
 # The Third Cup — Official Website
 
-The official website for the [The Third Cup](https://github.com/TheThirdCup) community, hosted with GitHub Pages at **https://thethirdcup.github.io**.
+The official website for the [The Third Cup](https://github.com/TheThirdCup) community, hosted with GitHub Pages at **https://thethirdcup.org/**.
 
 ## About
 
@@ -44,13 +44,11 @@ The Lunar New Year activity is at `/events/zodiac/` and `/zh/events/zodiac/`. It
 
 ## Deployment
 
-Deployment uses GitHub Pages with the built-in **GitHub Actions** workflow, over HTTPS, with no custom domain.
+Deployment uses GitHub Pages with the built-in **GitHub Actions** workflow and the custom domain `thethirdcup.org`.
 
 1. Push changes to the `main` branch.
 2. GitHub Pages builds and publishes the site automatically from the root of `main`.
-3. The site is served at https://thethirdcup.github.io.
-
-Pages is configured to publish the root of `main`. No custom domain is configured.
+3. The site is served at https://thethirdcup.org/.
 
 ## Notes
 

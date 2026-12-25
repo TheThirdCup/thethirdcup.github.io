@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 
-const url='https://thethirdcup.github.io';
+const url='https://thethirdcup.org';
 const root=new URL('../',import.meta.url);
 const routes=['','events/','events/zodiac/'];
 const read=path=>readFileSync(new URL(path,root),'utf8');

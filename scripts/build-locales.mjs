@@ -12,7 +12,7 @@ const languages = [
 const routes = new Map([
   ['home', ''], ['events', 'events/'], ['zodiac', 'events/zodiac/'],
 ]);
-const origin = 'https://thethirdcup.github.io';
+const origin = 'https://thethirdcup.org';
 const wordmark = '<span class="brand-name" lang="en">The Third Cup</span>';
 const escape = s => String(s).replace(/[&<>"']/g, x => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 const pathFor = (language, route) => `/${language.prefix}${routes.get(route)}`;
