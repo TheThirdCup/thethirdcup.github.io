@@ -9,6 +9,7 @@ on:
       - scripts/build-locales.mjs
       - scripts/zodiac.test.mjs
       - scripts/locales.test.mjs
+      - scripts/release.test.mjs
       - 'locales/**'
       - 'templates/**'
       - 'events/**'
@@ -24,4 +25,4 @@ jobs:
         with:
           persist-credentials: false
       - run: node scripts/build-locales.mjs --check
-      - run: node --test scripts/zodiac.test.mjs scripts/locales.test.mjs
+      - run: node --test scripts/*.test.mjs
