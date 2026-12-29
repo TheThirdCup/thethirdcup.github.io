@@ -26,3 +26,16 @@ for(const route of routes)test(`localized static route /${route}`,()=>{
     assert.equal(embedded.messages['common.brand'],lang==='en'?'The Third Cup':'第三杯');
   }
 });
+
+test('crawl discovery lists all localized canonicals and nothing else',()=>{
+  const sitemap=read('sitemap.xml');
+  const expected=routes.flatMap(route=>['','zh/'].map(prefix=>`${url}/${prefix}${route}`));
+  const entries=[...sitemap.matchAll(/<url><loc>([^<]+)<\/loc><\/url>/g)].map(([,loc])=>loc);
+  assert.match(sitemap,/<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
+  assert.deepEqual(entries,expected);
+  for(const loc of entries){
+    const html=read(`${new URL(loc).pathname.slice(1)}index.html`);
+    assert(html.includes(`rel="canonical" href="${loc}"`));
+  }
+  assert.equal(read('robots.txt'),`User-agent: *\nDisallow:\n\nSitemap: ${url}/sitemap.xml\n`);
+});

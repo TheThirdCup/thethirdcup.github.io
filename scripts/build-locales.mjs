@@ -79,4 +79,16 @@ for (const [route] of routes) {
     await output(`${prefix}${routes.get(route)}index.html`, html);
   }
 }
-console.log(`${check ? 'Checked' : 'Generated'} localized pages: ${selected || 'all routes'}`);
+
+// Derive sitemap URLs from the same routes and origin as canonical links.
+if (!selected) {
+  const urls = [...routes.keys()].flatMap(route =>
+    languages.map(language => `  <url><loc>${escape(origin + pathFor(language, route))}</loc></url>`));
+  await output('sitemap.xml', [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...urls, '</urlset>', '',
+  ].join('\n'));
+  await output('robots.txt', `User-agent: *\nDisallow:\n\nSitemap: ${origin}/sitemap.xml\n`);
+}
+console.log(`${check ? 'Checked' : 'Generated'} localized pages${selected ? `: ${selected}` : ' and crawl discovery files'}`);
