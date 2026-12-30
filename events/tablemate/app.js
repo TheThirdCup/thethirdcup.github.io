@@ -1,6 +1,7 @@
 import { roles } from './data.js';
-import { score, point, deal, anchoredVoice } from './score.js';
+import { score, point, deal, anchoredVoice } from './score.js?v=replies1';
 import { rainStreams, paintCardRain } from './rain.js';
+import { regularPerspective } from './followups.js?v=replies1';
 
 const words={
   eyebrow:['第三杯 · 试映席','THE THIRD CUP · PREVIEW'],heading:['你的同桌是谁？','Who’s at your table?'],
@@ -23,6 +24,7 @@ const words={
   'coffee-title':['今晚的咖啡','TONIGHT’S COFFEE'],
   'rain-pause':['暂停雨幕','Pause rain'],'rain-play':['播放雨幕','Play rain'],
   'others-title':['其他常客也留了句话','A word from the other regulars'],save:['下载桌签 PNG','Download PNG'],retry:['再坐一次','Start over'],
+  'general-reply':['这位常客的做事视角','How this regular approaches a problem'],
   basis:['你选的这一步','The step you chose'],download:['已发起下载。','Download started.'],failed:['没能导出图片，请重试。','Couldn’t export the card. Try again.']
 };
 const $=id=>document.getElementById(id), t=k=>words[k][lang];
@@ -232,12 +234,14 @@ function renderResult(focus){
       ink.setAttribute('aria-hidden','true');
       box.append(make('span',note.reaction[lang],'typing-source'),ink);
       stages.push({box,ink,lines:[note.reaction[lang]]});
-      d.append(make('p',t('basis'),'fine'),make('blockquote',note.choice[lang],'answer-anchor'),box);
+      d.append(make('p',t('basis'),'fine'),make('blockquote',note.choice[lang],'answer-anchor'));
+      if(!note.specific)d.append(make('p',t('general-reply'),'fine'));
+      d.append(box);
     }
     return d;
   }));
   $('others').replaceChildren(...roles.filter(r=>!leaders.includes(r)).map(r=>{const d=make('div');
-    d.append(make('strong',r.name),make('p',r.short[lang]));return d;
+    d.append(make('strong',r.name),make('p',regularPerspective[r.id][lang]));return d;
   }));
   chart(result);
   if(focus){$('result-title').focus();typeResult(stages);}

@@ -1,6 +1,6 @@
 import { roles } from './data.js';
 import { rounds } from './questions.js';
-import { followupFor } from './followups.js';
+import { followupFor, specificFollowup } from './followups.js?v=replies1';
 const questions = rounds[0];
 function shuffle(items, rng) {
   const copy = [...items];
@@ -50,9 +50,9 @@ export function score(answers, deck=questions) {
 
 export function anchoredVoice(role,result){
   const matching=result.picks.filter(p=>p.role===role.id);
-  const first=matching.find(p=>p.questionKind==='it') ?? matching[0];
+  const first=matching.find(p=>specificFollowup(role.id,p.questionKey)) ?? matching[0];
   if(!first)return null;
-  return {choice:first.text,reaction:followupFor(role.id,first.questionKey)};
+  return {choice:first.text,reaction:followupFor(role.id,first.questionKey),specific:Boolean(specificFollowup(role.id,first.questionKey))};
 }
 
 export function point(index, value, cx, cy, radius) {
