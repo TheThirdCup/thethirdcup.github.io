@@ -28,6 +28,9 @@ const words={
   'rain-pause':['暂停雨幕','Pause rain'],'rain-play':['播放雨幕','Play rain'],
   'others-title':['其他常客也留了句话','A word from the other regulars'],save:['下载桌签 PNG','Download PNG'],retry:['再坐一次','Start over'],
   'general-reply':['这位常客的做事视角','How this regular approaches a problem'],
+  'support-lead':['如果愿意，可以','If you’d like, you can '],
+  'support-link':['请吧台后的男人喝杯咖啡','buy the man behind the bar a coffee'],
+  'support-end':['。不请也没关系，下次再来坐坐。','—or just drop by again.'],
   basis:['你选的这一步','The step you chose'],download:['已发起下载。','Download started.'],failed:['没能导出图片，请重试。','Couldn’t export the card. Try again.']
 };
 const $=id=>document.getElementById(id), t=k=>words[k][lang];
@@ -81,7 +84,7 @@ function render(focus=false){
   document.title=t('heading')+' · The Third Cup';
   $('locale').textContent=lang?'简体中文':'English'; $('locale').lang=lang?'zh-CN':'en';
   renderRainToggle();
-  for(const id of ['eyebrow','heading','lead','arrival-title','arrival-scene','arrival-voice','arrival-ai-title','arrival-ai','cast-title','cast-from','cast-to','cast-stratagems','cast-end','start','intro-note','foot','result-kicker','review-title','chart-title','score-note','others-title','save','retry']) $(id).textContent=t(id);
+  for(const id of ['eyebrow','heading','lead','arrival-title','arrival-scene','arrival-voice','arrival-ai-title','arrival-ai','cast-title','cast-from','cast-to','cast-stratagems','cast-end','start','intro-note','foot','result-kicker','review-title','chart-title','score-note','others-title','save','retry','support-lead','support-link','support-end']) $(id).textContent=t(id);
   if(view==='intro')$('cast-list').replaceChildren(...roles.map(({id,name})=>{
     const row=make('div');row.append(make('dt',name),make('dd',bios[id][lang]));return row;
   }));
