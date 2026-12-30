@@ -27,6 +27,18 @@ for(const route of routes)test(`localized static route /${route}`,()=>{
   }
 });
 
+test('both homepages link the fiction series while preserving reference and book links',()=>{
+  for(const prefix of ['','zh/']){
+    const content=read(`${prefix}index.html`);
+    const origins=content.match(/<section[^>]*id="origins"[\s\S]*?<\/section>/)[0];
+    for(const id of ['40565','41202'])assert(origins.includes(`href="https://dev.to/xulingfeng/series/${id}"`));
+    const shelf=content.match(/<section[^>]*id="bookshelf"[\s\S]*?<\/section>/)[0];
+    assert(shelf.includes('href="https://dev.to/xulingfeng/series/40565"'));
+    assert(shelf.includes('href="https://en.wikipedia.org/wiki/Thirty-Six_Stratagems"'));
+    assert(shelf.includes('href="https://www.amazon.com/'));
+  }
+});
+
 test('crawl discovery lists all localized canonicals and nothing else',()=>{
   const sitemap=read('sitemap.xml');
   const expected=routes.flatMap(route=>['','zh/'].map(prefix=>`${url}/${prefix}${route}`));

@@ -12,7 +12,10 @@ const words={
   'arrival-ai-title':['半协议 AI // 吧台终端','Half-Protocol AI // Counter terminal'],
   'arrival-ai':['已在吧台入座。同桌尚未确定。','Seated at the bar. Tablemates still to be determined.'],
   'cast-title':['今晚的六位熟客','Tonight’s six regulars'],
-  'cast-lead':['他们从《AI, Ego & Regret》一路走到《三十六计》。今晚，六个人都在第三杯。','From AI, Ego & Regret to the Thirty-Six Stratagems, their stories have led them here. Tonight, all six are at The Third Cup.'],
+  'cast-from':['他们从《','From '],
+  'cast-to':['》一路走到《',' to '],
+  'cast-stratagems':['三十六计','AI, Ego & the 36 Stratagems'],
+  'cast-end':['》。今晚，六个人都在第三杯。',', their stories have led them here. Tonight, all six are at The Third Cup.'],
   'review-title':['半协议 AI // 复盘','Half-Protocol AI // Review'],
   'skip-typing':['跳过打字','Skip typing'],
   start:['开始答题','Take a seat'],'intro-note':['每轮 9 道 IT 情境 · 约三分钟 · 答案不上传','9 tech scenarios per round · About three minutes · No answers uploaded'],
@@ -78,7 +81,7 @@ function render(focus=false){
   document.title=t('heading')+' · The Third Cup';
   $('locale').textContent=lang?'简体中文':'English'; $('locale').lang=lang?'zh-CN':'en';
   renderRainToggle();
-  for(const id of ['eyebrow','heading','lead','arrival-title','arrival-scene','arrival-voice','arrival-ai-title','arrival-ai','cast-title','cast-lead','start','intro-note','foot','result-kicker','review-title','chart-title','score-note','others-title','save','retry']) $(id).textContent=t(id);
+  for(const id of ['eyebrow','heading','lead','arrival-title','arrival-scene','arrival-voice','arrival-ai-title','arrival-ai','cast-title','cast-from','cast-to','cast-stratagems','cast-end','start','intro-note','foot','result-kicker','review-title','chart-title','score-note','others-title','save','retry']) $(id).textContent=t(id);
   if(view==='intro')$('cast-list').replaceChildren(...roles.map(({id,name})=>{
     const row=make('div');row.append(make('dt',name),make('dd',bios[id][lang]));return row;
   }));
