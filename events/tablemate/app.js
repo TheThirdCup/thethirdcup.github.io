@@ -293,12 +293,22 @@ $('save').addEventListener('click',async()=>{
     if(!logo.complete || !logo.naturalWidth)await logo.decode();
     const c=make('canvas');c.width=1080;
     const g=c.getContext('2d'), left=76, bodyWidth=928;
-    const font=sz=>`${sz}px ui-monospace, 'Microsoft YaHei', monospace`;
+    // Keep Latin punctuation in the same font run, even on CJK systems.
+    const printable=text=>text.replace(/([A-Za-z])[‘’](?=[A-Za-z])/g,"$1'");
+    const font=sz=>`${sz}px ${langNow?"Arial, 'Segoe UI', sans-serif":"'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif"}`;
     function wrap(text,sz,width=bodyWidth){
       g.font=font(sz);
+      text=printable(text);
       const tokens=langNow?text.split(/\s+/):Array.from(text), sep=langNow?' ':'';
       const rows=[];let row='';
-      for(const token of tokens){const next=row?row+sep+token:token;if(row&&g.measureText(next).width>width){rows.push(row);row=token;}else row=next;}
+      for(const token of tokens){
+        const next=row?row+sep+token:token;
+        if(row&&g.measureText(next).width>width){
+          if(!langNow&&/^[，。！？；：、）》」』】”’]$/.test(token)){row=next;continue;}
+          if(!langNow&&/[（《「『【“‘]$/.test(row)&&row.length>1){rows.push(row.slice(0,-1));row=row.slice(-1)+token;}
+          else{rows.push(row);row=token;}
+        }else row=next;
+      }
       if(row)rows.push(row);return rows;
     }
     const compact=cardResult.leaders.length>1;
@@ -308,7 +318,7 @@ $('save').addEventListener('click',async()=>{
     const coffeeSize=compact?32:42, coffeeRows=wrap(coffee.line,coffeeSize,bodyWidth-48);
     const coffeeHeight=70+coffeeRows.length*46+Math.ceil(coffee.menu.length/2)*38;
     const cx=540,traceTop=coffeeTop+coffeeHeight+22,r=cardResult.leaders.length>2?178:226;
-    const cy=traceTop+48+Math.ceil(1.23*r),traceBottom=cy+Math.ceil(1.23*r)+22;
+    const cy=traceTop+84+Math.ceil(1.23*r),traceBottom=cy+Math.ceil(1.23*r)+22;
     const quoteTop=traceBottom+18;
     const quoteSize=compact?36:43, gap=compact?39:65, spacing=compact?14:0;
     const rowHeight=Math.ceil(quoteSize*1.34);
@@ -322,7 +332,12 @@ $('save').addEventListener('click',async()=>{
     c.height=Math.max(1920,Math.ceil(needed/8)*8);
     const anchorTop=c.height-72-anchorHeight;
     const quoteLimit=anchorHeight?anchorTop-20:c.height-72;
-    const label=(s,x,y,sz,max=bodyWidth,color='#d8f9e7')=>{g.fillStyle=color;g.font=font(sz);g.fillText(s,x,y,max);};
+    const label=(s,x,y,sz,max=bodyWidth,color='#d8f9e7')=>{
+      s=printable(s);g.fillStyle=color;g.font=font(sz);
+      const width=g.measureText(s).width;
+      if(width>max)g.font=font(Math.floor(sz*max/width));
+      g.fillText(s,x,y,max);
+    };
     const rule=(x,y,u,v,color)=>{g.strokeStyle=color;g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.stroke();};
     g.fillStyle='#0c1511';g.fillRect(0,0,c.width,c.height);
     paintCardRain(g,c.width,c.height);
