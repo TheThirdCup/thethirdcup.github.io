@@ -81,6 +81,7 @@ let deck=nextDeal();
 function render(focus=false){
   for(const id of ['intro','quiz','result']) $(id).hidden=id!==view;
   document.documentElement.lang=lang?'en':'zh-CN';
+  $('brand-home').href=lang?'https://thethirdcup.org/':'https://thethirdcup.org/zh/';
   document.title=t('heading')+' · The Third Cup';
   $('locale').textContent=lang?'简体中文':'English'; $('locale').lang=lang?'zh-CN':'en';
   renderRainToggle();
