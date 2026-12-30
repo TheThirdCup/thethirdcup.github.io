@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Who’s at your table? · The Third Cup</title>
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="terminal.css?v=footer1">
+<link rel="stylesheet" href="terminal.css?v=dock1">
 <script defer src="/js/analytics.js?v=60eb55d623d8"></script>
 </head>
 <body>
@@ -50,7 +50,7 @@
     <div class="progress-head"><p id="progress" class="kicker" role="status"></p><progress id="bar" aria-label="Quiz progress"></progress></div>
     <form id="form">
       <fieldset><legend id="question" tabindex="-1"></legend><div id="options"></div></fieldset>
-      <div class="actions"><button type="button" id="back" data-umami-event="tablemate_back" class="quiet"></button><button type="submit" id="next" class="primary"></button></div>
+      <div class="quiz-dock" id="quiz-dock"><div class="actions"><button type="button" id="back" data-umami-event="tablemate_back" class="quiet"></button><button type="submit" id="next" class="primary"></button></div><p id="quiz-foot" class="fine">The Third Cup · A place card that feels a little like you.</p></div>
     </form>
   </section>
   <section id="result" hidden>
@@ -64,6 +64,6 @@
   </section>
   <footer id="foot">The Third Cup · A place card that feels a little like you.</footer>
 </main>
-<script type="module" src="./app.js?v=launch1"></script>
+<script type="module" src="./app.js?v=launch-dock1"></script>
 </body>
 </html>

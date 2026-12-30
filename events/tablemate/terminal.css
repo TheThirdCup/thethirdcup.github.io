@@ -12,6 +12,16 @@ body{min-height:100vh;background:radial-gradient(ellipse at 78% 0%,#183323 0%,tr
 main{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column}
 main>section{flex-shrink:0}.quiz{width:100%}
 #foot{margin-top:auto;text-align:center;padding-top:24px}
+#quiz-foot{display:none}
+@media(max-width:760px){
+  #quiz{padding-bottom:calc(var(--quiz-dock-height, 9rem) + 16px)}
+  main:has(> #quiz:not([hidden])) > #foot{display:none}
+  html:has(#quiz:not([hidden])){scroll-padding-bottom:calc(var(--quiz-dock-height, 9rem) + 16px)}
+  .quiz-dock{position:fixed;z-index:5;inset:auto 0 0;padding:10px 16px calc(10px + env(safe-area-inset-bottom, 0px));background:var(--paper);border-top:1px solid var(--line);box-shadow:0 -8px 24px #0005}
+  .quiz-dock .actions{margin:0;gap:10px}
+  .quiz-dock button{min-width:0;white-space:normal}
+  #quiz-foot{display:block;margin:6px 0 0;text-align:center;font-size:.75rem;line-height:1.4}
+}
 .code-rain{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
 .code-stream{position:absolute;top:-22rem;left:var(--x);transform:translateY(calc(var(--rest) + 14rem));white-space:pre;text-align:center;font:600 clamp(12px,1.25vw,16px)/1.15 var(--mono);color:#53ea96;opacity:var(--strength);mask-image:linear-gradient(transparent,#000 86%);animation:code-fall var(--speed) linear var(--delay) infinite}
 .code-tip{display:block;color:#c2ffe0;text-shadow:0 0 7px #47ff96}

@@ -78,6 +78,13 @@ function nextDeal(){
   return deck;
 }
 let deck=nextDeal();
+if(typeof ResizeObserver==='function'){
+  const dock=$('quiz-dock');
+  new ResizeObserver(()=>{
+    const height=dock.getBoundingClientRect().height;
+    if(height>0)document.documentElement.style.setProperty('--quiz-dock-height',`${Math.ceil(height)}px`);
+  }).observe(dock);
+}
 function render(focus=false){
   for(const id of ['intro','quiz','result']) $(id).hidden=id!==view;
   document.documentElement.lang=lang?'en':'zh-CN';
@@ -86,6 +93,7 @@ function render(focus=false){
   $('locale').textContent=lang?'简体中文':'English'; $('locale').lang=lang?'zh-CN':'en';
   renderRainToggle();
   for(const id of ['eyebrow','heading','lead','arrival-title','arrival-scene','arrival-voice','arrival-ai-title','arrival-ai','cast-title','cast-from','cast-to','cast-stratagems','cast-end','start','intro-note','foot','result-kicker','review-title','chart-title','score-note','others-title','save','retry','support-lead','support-link','support-end']) $(id).textContent=t(id);
+  $('quiz-foot').textContent=t('foot');
   if(view==='intro')$('cast-list').replaceChildren(...roles.map(({id,name})=>{
     const row=make('div');row.append(make('dt',name),make('dd',bios[id][lang]));return row;
   }));
