@@ -9,7 +9,9 @@
 .coffee-order h3{margin:0;color:var(--green);font-size:.8rem}.coffee-order p{margin:5px 0 0;color:var(--rust)}
 #coffee-menu:not([hidden]){display:flex;flex-wrap:wrap;gap:4px 18px;margin:8px 0 0;padding:0;list-style:none;color:var(--ink)}
 body{min-height:100vh;background:radial-gradient(ellipse at 78% 0%,#183323 0%,transparent 60%) no-repeat,repeating-linear-gradient(0deg,transparent 0 3px,#88efad06 3px 4px),var(--paper)}
-main{position:relative;z-index:1}
+main{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column}
+main>section{flex-shrink:0}.quiz{width:100%}
+#foot{margin-top:auto;text-align:center;padding-top:24px}
 .code-rain{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
 .code-stream{position:absolute;top:-22rem;left:var(--x);transform:translateY(calc(var(--rest) + 14rem));white-space:pre;text-align:center;font:600 clamp(12px,1.25vw,16px)/1.15 var(--mono);color:#53ea96;opacity:var(--strength);mask-image:linear-gradient(transparent,#000 86%);animation:code-fall var(--speed) linear var(--delay) infinite}
 .code-tip{display:block;color:#c2ffe0;text-shadow:0 0 7px #47ff96}
