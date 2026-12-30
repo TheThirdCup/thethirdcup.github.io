@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>你的同桌是谁？ · 第三杯</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="terminal.css">
+</head>
+<body>
+<div id="code-rain" class="code-rain" aria-hidden="true"></div>
+<main>
+  <header class="mast"><span class="brand"><img id="brand-logo" src="./logo.jpg" width="44" height="44" alt=""><span lang="en">The Third Cup</span></span><span class="mast-code" aria-hidden="true">TABLEMATE<span>_</span>SYS / 02</span><div class="mast-controls"><button type="button" id="rain-toggle" class="quiet" aria-controls="code-rain" hidden></button><button type="button" id="locale" class="quiet" lang="en">English</button></div></header>
+  <section id="intro" class="layout">
+    <div class="panel hero">
+      <span id="eyebrow" class="kicker">第三杯 · 试映席</span>
+      <h1 id="heading">你的同桌是谁？</h1>
+      <section class="arrival" aria-labelledby="arrival-title">
+        <h2 id="arrival-title" class="kicker">推门之后</h2>
+        <p id="arrival-scene">你推开第三杯的门，门铃响了一声。六位熟客今晚都在，有的靠窗，有的坐在角落。吧台只剩一个空位。</p>
+        <p id="arrival-voice">吧台后的男人把一杯水推到你面前：「先在这儿坐会儿。咖啡待会儿再点。」</p>
+        <div class="protocol-log">
+          <h3 id="arrival-ai-title" class="kicker">半协议 AI // 吧台终端</h3>
+          <p id="arrival-ai">已在吧台入座。同桌尚未确定。</p>
+        </div>
+      </section>
+      <p id="lead">选你平常会先做的那一步，看看最后谁会坐到你对面。</p>
+      <button type="button" id="start" class="primary" disabled>开始答题</button>
+      <p id="intro-note" class="fine">约三分钟 · 不收集答案 · 不是能力或性格测评</p>
+      <noscript>请启用 JavaScript 参与。Enable JavaScript to take the quiz.</noscript>
+    </div>
+    <aside class="panel table" aria-hidden="true">
+      <span class="kicker">REGULARS / 06 SIGNALS</span>
+      <svg viewBox="0 0 340 250" class="table-art" fill="none">
+        <defs><pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" stroke="#6eefa6" opacity=".18"/></pattern></defs>
+        <rect width="340" height="250" fill="url(#grid)"/>
+        <path d="M153 25h34M236 58l23 26m0 82-23 26m-49 33h-34m-49-33-23-26m0-82 23-26" stroke="#4b9c76" stroke-width="3" stroke-linecap="round"/>
+        <path d="M170 40l89 44v82l-89 44-89-44V84z" fill="#132d21" stroke="#4b9c76" stroke-width="2"/>
+        <path d="M143 92l58 8-10 69-59-8z" fill="#1c392b" stroke="#73b793" stroke-width="1.4"/><path d="M170 107l23 14v25l-23 12-23-12v-25z M170 107v51m-23-37 46 25m0-25-46 25" stroke="#83f9b7"/>
+        <circle cx="170" cy="62" r="8"/><circle cx="232" cy="98" r="8"/><circle cx="232" cy="151" r="8"/><circle cx="170" cy="186" r="8"/><circle cx="108" cy="151" r="8"/><circle cx="108" cy="98" r="8"/>
+      </svg>
+      <span class="seat-caption">MARK · P · LEO · LENA · DEREK · ALEX</span>
+    </aside>
+  </section>
+  <section class="panel quiz" id="quiz" hidden>
+    <div class="progress-head"><p id="progress" class="kicker" role="status"></p><progress id="bar" aria-label="答题进度"></progress></div>
+    <form id="form">
+      <fieldset><legend id="question" tabindex="-1"></legend><div id="options"></div></fieldset>
+      <div class="actions"><button type="button" id="back" class="quiet"></button><button type="submit" id="next" class="primary"></button></div>
+    </form>
+  </section>
+  <section id="result" hidden>
+    <div class="result-layout">
+      <div class="result-column">
+        <div class="panel result-note"><p id="result-kicker" class="kicker"></p><h2 id="result-title" tabindex="-1"></h2><p id="close" class="fine" hidden></p><div class="coffee-order"><h3 id="coffee-title" class="kicker"></h3><p id="coffee-line"></p><ul id="coffee-menu" hidden></ul></div><div id="voices"></div><div class="actions result-actions"><button type="button" id="save" class="primary"></button><button type="button" id="retry" class="quiet"></button></div><p id="status" class="fine" role="status"></p></div>
+        <section class="panel regular-notes" aria-labelledby="others-title"><h3 id="others-title"></h3><div id="others" class="others"></div></section>
+      </div>
+      <div class="panel profile"><div class="protocol-log protocol-review"><div class="protocol-review-head"><h3 id="review-title" class="kicker" tabindex="-1"></h3><button type="button" id="skip-typing" class="quiet" hidden></button></div><p id="review-output" class="typing-output"><span id="review-line" class="typing-source"></span><span id="review-ink" class="typing-ink" aria-hidden="true"></span></p></div><h3 id="chart-title"></h3><div class="chart-frame"><svg id="chart" viewBox="0 0 350 320" aria-hidden="true"></svg><p id="chart-detail" class="chart-detail"></p></div><ul id="ranks" class="ranks"></ul><p id="score-note" class="fine"></p></div>
+    </div>
+  </section>
+  <footer id="foot">第三杯 · 一张有点像你的桌签。</footer>
+</main>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
