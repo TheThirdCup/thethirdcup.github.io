@@ -79,11 +79,13 @@ function nextDeal(){
 }
 let deck=nextDeal();
 if(typeof ResizeObserver==='function'){
-  const dock=$('quiz-dock');
-  new ResizeObserver(()=>{
-    const height=dock.getBoundingClientRect().height;
-    if(height>0)document.documentElement.style.setProperty('--quiz-dock-height',`${Math.ceil(height)}px`);
-  }).observe(dock);
+  for(const id of ['quiz-dock','mast']){
+    const bar=$(id);
+    new ResizeObserver(()=>{
+      const height=bar.getBoundingClientRect().height;
+      if(height>0)document.documentElement.style.setProperty(`--${id}-height`,`${Math.ceil(height)}px`);
+    }).observe(bar);
+  }
 }
 function render(focus=false){
   for(const id of ['intro','quiz','result']) $(id).hidden=id!==view;

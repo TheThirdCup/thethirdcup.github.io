@@ -32,6 +32,14 @@ main>section{flex-shrink:0}.quiz{width:100%}
 .mast-controls{display:flex;gap:8px;flex-wrap:wrap}.mast-controls button{background:#102019;font-size:.82rem;padding-inline:10px;color:var(--ink)}.mast-controls button:hover{background:#203b2d}
 #brand-home{text-decoration:none}#brand-home:hover{text-decoration:underline;text-underline-offset:4px;color:var(--green)}
 html[lang="en"] #question{font-family:system-ui,sans-serif;font-size:clamp(1.125rem,calc(1rem + .65vw),1.5rem);font-weight:600;line-height:1.45;margin-bottom:16px}
+@media(max-width:760px){
+  html{scroll-padding-top:calc(var(--mast-height, 8rem) + 12px)}
+  #mast{position:sticky;top:0;z-index:6;flex-shrink:0;margin-inline:-24px;padding-inline:16px;padding-top:calc(8px + env(safe-area-inset-top, 0px));min-height:0;gap:6px 10px;background:var(--paper)}
+  #mast .mast-code{display:none}
+  #mast .brand{gap:6px}#mast .brand img{width:34px;height:34px}
+  #mast .mast-controls{gap:6px;margin-inline-start:auto}
+  #mast .mast-controls button{padding-inline:8px}
+}
 @media(max-width:620px){.code-stream:not(:nth-child(3n+1)){display:none}.brand img{width:38px;height:38px}}
 @media(prefers-reduced-motion:reduce){#rain-toggle{display:none!important}}
 .panel{position:relative;border-radius:8px;box-shadow:0 16px 45px #0005}.panel::before{content:'';position:absolute;inset:6px auto auto 6px;width:12px;height:12px;border-top:1px solid #72bc93;border-left:1px solid #72bc93;pointer-events:none}.hero h1{letter-spacing:-.06em}.hero h1,.result-note h2{color:var(--green);text-shadow:0 0 24px #7dffbc40}.hero p:not(.fine){color:#c4e0d0}.kicker{letter-spacing:.11em}.table{background:radial-gradient(ellipse at center,#214633,#0e2118 76%)}.table-art circle{fill:#92ffbb;stroke:#b7fdd0;stroke-width:1;filter:drop-shadow(0 0 4px #6fffb5)}.seat-caption{color:var(--muted);word-spacing:.25em}.fine,footer{color:var(--muted)}
