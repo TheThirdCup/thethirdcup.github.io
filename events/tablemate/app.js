@@ -33,7 +33,7 @@ function coffeeOrder(leaders,language){
   const drink=leaders[0].coffee[language];
   return {line:language?`Tonight’s perfect for ${/^[aeiou]/i.test(drink)?'an':'a'} ${drink}.`:`今晚非常适合喝一杯${drink}。`,menu:[]};
 }
-let lang=navigator.language?.toLowerCase().startsWith('zh')?0:1;
+let lang=1;
 let rainPaused=false;
 function renderRainToggle(){
   $('rain-toggle').textContent=t(rainPaused?'rain-play':'rain-pause');

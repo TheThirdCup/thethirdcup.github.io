@@ -1,35 +1,35 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<title>你的同桌是谁？ · 第三杯</title>
+<title>Who’s at your table? · The Third Cup</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="terminal.css">
 </head>
 <body>
 <div id="code-rain" class="code-rain" aria-hidden="true"></div>
 <main>
-  <header class="mast"><span class="brand"><img id="brand-logo" src="./logo.jpg" width="44" height="44" alt=""><span lang="en">The Third Cup</span></span><span class="mast-code" aria-hidden="true">TABLEMATE<span>_</span>SYS / 02</span><div class="mast-controls"><button type="button" id="rain-toggle" class="quiet" aria-controls="code-rain" hidden></button><button type="button" id="locale" class="quiet" lang="en">English</button></div></header>
+  <header class="mast"><span class="brand"><img id="brand-logo" src="./logo.jpg" width="44" height="44" alt=""><span lang="en">The Third Cup</span></span><span class="mast-code" aria-hidden="true">TABLEMATE<span>_</span>SYS / 02</span><div class="mast-controls"><button type="button" id="rain-toggle" class="quiet" aria-controls="code-rain" hidden></button><button type="button" id="locale" class="quiet" lang="zh-CN">简体中文</button></div></header>
   <section id="intro" class="layout">
     <div class="panel hero">
-      <span id="eyebrow" class="kicker">第三杯 · 试映席</span>
-      <h1 id="heading">你的同桌是谁？</h1>
+      <span id="eyebrow" class="kicker">THE THIRD CUP · PREVIEW</span>
+      <h1 id="heading">Who’s at your table?</h1>
       <section class="arrival" aria-labelledby="arrival-title">
-        <h2 id="arrival-title" class="kicker">推门之后</h2>
-        <p id="arrival-scene">你推开第三杯的门，门铃响了一声。六位熟客今晚都在，有的靠窗，有的坐在角落。吧台只剩一个空位。</p>
-        <p id="arrival-voice">吧台后的男人把一杯水推到你面前：「先在这儿坐会儿。咖啡待会儿再点。」</p>
+        <h2 id="arrival-title" class="kicker">Through the door</h2>
+        <p id="arrival-scene">The bell rings as you step into The Third Cup. All six regulars are here tonight, some by the window, some in the corners. There’s one stool left at the bar.</p>
+        <p id="arrival-voice">The man behind the bar slides you a glass of water. “Sit here for a bit. Coffee can wait.”</p>
         <div class="protocol-log">
-          <h3 id="arrival-ai-title" class="kicker">半协议 AI // 吧台终端</h3>
-          <p id="arrival-ai">已在吧台入座。同桌尚未确定。</p>
+          <h3 id="arrival-ai-title" class="kicker">Half-Protocol AI // Counter terminal</h3>
+          <p id="arrival-ai">Seated at the bar. Tablemates still to be determined.</p>
         </div>
       </section>
-      <p id="lead">选你平常会先做的那一步，看看最后谁会坐到你对面。</p>
-      <button type="button" id="start" class="primary" disabled>开始答题</button>
-      <p id="intro-note" class="fine">约三分钟 · 不收集答案 · 不是能力或性格测评</p>
-      <noscript>请启用 JavaScript 参与。Enable JavaScript to take the quiz.</noscript>
+      <p id="lead">Pick what you’d actually do first and see who comes to sit across from you.</p>
+      <button type="button" id="start" class="primary" disabled>Take a seat</button>
+      <p id="intro-note" class="fine">9 tech scenarios per round · About three minutes · No answers uploaded</p>
+      <noscript>Enable JavaScript to take the quiz.</noscript>
     </div>
     <aside class="panel table" aria-hidden="true">
       <span class="kicker">REGULARS / 06 SIGNALS</span>
@@ -45,7 +45,7 @@
     </aside>
   </section>
   <section class="panel quiz" id="quiz" hidden>
-    <div class="progress-head"><p id="progress" class="kicker" role="status"></p><progress id="bar" aria-label="答题进度"></progress></div>
+    <div class="progress-head"><p id="progress" class="kicker" role="status"></p><progress id="bar" aria-label="Quiz progress"></progress></div>
     <form id="form">
       <fieldset><legend id="question" tabindex="-1"></legend><div id="options"></div></fieldset>
       <div class="actions"><button type="button" id="back" class="quiet"></button><button type="submit" id="next" class="primary"></button></div>
@@ -60,8 +60,8 @@
       <div class="panel profile"><div class="protocol-log protocol-review"><div class="protocol-review-head"><h3 id="review-title" class="kicker" tabindex="-1"></h3><button type="button" id="skip-typing" class="quiet" hidden></button></div><p id="review-output" class="typing-output"><span id="review-line" class="typing-source"></span><span id="review-ink" class="typing-ink" aria-hidden="true"></span></p></div><h3 id="chart-title"></h3><div class="chart-frame"><svg id="chart" viewBox="0 0 350 320" aria-hidden="true"></svg><p id="chart-detail" class="chart-detail"></p></div><ul id="ranks" class="ranks"></ul><p id="score-note" class="fine"></p></div>
     </div>
   </section>
-  <footer id="foot">第三杯 · 一张有点像你的桌签。</footer>
+  <footer id="foot">The Third Cup · A place card that feels a little like you.</footer>
 </main>
-<script type="module" src="./app.js"></script>
+<script type="module" src="./app.js?v=en1"></script>
 </body>
 </html>
