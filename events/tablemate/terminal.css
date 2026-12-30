@@ -64,3 +64,11 @@ button{border-color:#68ba8a;border-radius:4px}.primary{color:#082117;background:
   .result-layout .regular-notes{margin-top:0}
 }
 @media(max-width:480px){.regular-notes .others{grid-template-columns:1fr}}
+.cast-panel{min-width:0;min-height:0;justify-content:flex-start;text-align:left}
+.cast-panel h2{margin:0}.cast-panel .table-art{display:block;width:min(100%,16rem);height:auto;margin:8px auto;max-height:104px}
+.cast-panel #cast-lead{margin:4px 0 14px;color:var(--muted);font-size:.875rem}
+.cast-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0}
+.cast-list>div{border-top:1px solid var(--line);padding-top:8px;min-width:0}
+.cast-list dt{font:700 .95rem var(--mono);color:var(--rust);margin-bottom:4px}
+.cast-list dd{margin:0;font-size:.875rem;line-height:1.5;color:var(--ink);overflow-wrap:anywhere}
+@media(max-width:480px){.cast-list{grid-template-columns:1fr}}

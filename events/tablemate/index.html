@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Who’s at your table? · The Third Cup</title>
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="terminal.css">
+<link rel="stylesheet" href="terminal.css?v=cast1">
 </head>
 <body>
 <div id="code-rain" class="code-rain" aria-hidden="true"></div>
@@ -31,9 +31,9 @@
       <p id="intro-note" class="fine">9 tech scenarios per round · About three minutes · No answers uploaded</p>
       <noscript>Enable JavaScript to take the quiz.</noscript>
     </div>
-    <aside class="panel table" aria-hidden="true">
-      <span class="kicker">REGULARS / 06 SIGNALS</span>
-      <svg viewBox="0 0 340 250" class="table-art" fill="none">
+    <aside class="panel table cast-panel" aria-labelledby="cast-title">
+      <h2 id="cast-title" class="kicker">Tonight’s six regulars</h2>
+      <svg viewBox="0 0 340 250" class="table-art" fill="none" aria-hidden="true" focusable="false">
         <defs><pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" stroke="#6eefa6" opacity=".18"/></pattern></defs>
         <rect width="340" height="250" fill="url(#grid)"/>
         <path d="M153 25h34M236 58l23 26m0 82-23 26m-49 33h-34m-49-33-23-26m0-82 23-26" stroke="#4b9c76" stroke-width="3" stroke-linecap="round"/>
@@ -41,7 +41,8 @@
         <path d="M143 92l58 8-10 69-59-8z" fill="#1c392b" stroke="#73b793" stroke-width="1.4"/><path d="M170 107l23 14v25l-23 12-23-12v-25z M170 107v51m-23-37 46 25m0-25-46 25" stroke="#83f9b7"/>
         <circle cx="170" cy="62" r="8"/><circle cx="232" cy="98" r="8"/><circle cx="232" cy="151" r="8"/><circle cx="170" cy="186" r="8"/><circle cx="108" cy="151" r="8"/><circle cx="108" cy="98" r="8"/>
       </svg>
-      <span class="seat-caption">MARK · P · LEO · LENA · DEREK · ALEX</span>
+      <p id="cast-lead">From AI, Ego &amp; Regret to the Thirty-Six Stratagems, their stories have led them here. Tonight, all six are at The Third Cup.</p>
+      <dl id="cast-list" class="cast-list"></dl>
     </aside>
   </section>
   <section class="panel quiz" id="quiz" hidden>
@@ -62,6 +63,6 @@
   </section>
   <footer id="foot">The Third Cup · A place card that feels a little like you.</footer>
 </main>
-<script type="module" src="./app.js?v=en1"></script>
+<script type="module" src="./app.js?v=cast1"></script>
 </body>
 </html>

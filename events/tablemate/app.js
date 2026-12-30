@@ -10,6 +10,8 @@ const words={
   'arrival-voice':['吧台后的男人把一杯水推到你面前：「先在这儿坐会儿。咖啡待会儿再点。」','The man behind the bar slides you a glass of water. “Sit here for a bit. Coffee can wait.”'],
   'arrival-ai-title':['半协议 AI // 吧台终端','Half-Protocol AI // Counter terminal'],
   'arrival-ai':['已在吧台入座。同桌尚未确定。','Seated at the bar. Tablemates still to be determined.'],
+  'cast-title':['今晚的六位熟客','Tonight’s six regulars'],
+  'cast-lead':['他们从《AI, Ego & Regret》一路走到《三十六计》。今晚，六个人都在第三杯。','From AI, Ego & Regret to the Thirty-Six Stratagems, their stories have led them here. Tonight, all six are at The Third Cup.'],
   'review-title':['半协议 AI // 复盘','Half-Protocol AI // Review'],
   'skip-typing':['跳过打字','Skip typing'],
   start:['开始答题','Take a seat'],'intro-note':['每轮 9 道 IT 情境 · 约三分钟 · 答案不上传','9 tech scenarios per round · About three minutes · No answers uploaded'],
@@ -25,6 +27,14 @@ const words={
 };
 const $=id=>document.getElementById(id), t=k=>words[k][lang];
 const make=(tag,text,cls)=>{ const node=document.createElement(tag); if(text)node.textContent=text; if(cls)node.className=cls; return node; };
+const bios={
+  mark:['公司把他的经验做成 AI 技能，然后裁了他。到了《三十六计》，他在一份审计报告里留了个空白，Lena 却早已看见。','His company turned his expertise into an AI skill, then let him go. In the Stratagems, he leaves a gap in an audit report that Lena has already spotted.'],
+  p:['一个号称不会出错的 AI 网关，P 为它留了八个月的记录。到了《三十六计》，轮到 P 常用的入口出了问题。','P spent eight months documenting what an allegedly infallible AI gateway was doing. In the Stratagems, it’s P’s own way in that stops being reliable.'],
+  leo:['公司换了新平台，裁了他的团队；新系统一出事，又请他切回旧系统。《三十六计》里，他凌晨赶到客户现场，处理一场支付故障。','A new platform cost his team their jobs. When it failed, the company called him back to restore the old system. In the Stratagems, he turns up at a client’s office after midnight to fix a payment outage.'],
+  lena:['她和 Derek 在同一场竞标里交过手。《三十六计》里，她走进董事会，提议停掉自己当初力推的 AI 产品，留下核心引擎。','She faced Derek across a bidding table. In the Stratagems, she walks into the boardroom and proposes shutting down the AI product she once championed while keeping its core engine.'],
+  derek:['那场竞标上，他答应了四天交付，最后连公司也不肯认这句承诺。《三十六计》里，他又不得不放弃一套自己曾信任的预测基线。','He promised delivery in four days; when the bid fell apart, his company disowned the promise. In the Stratagems, he has to give up a predictive baseline he once trusted.'],
+  alex:['AI 平台取代了他的岗位；出故障的那个凌晨，客户还是打给了他。《三十六计》里，面板依旧亮绿灯，他却不能把看到的那一小块当成全部。','An AI platform took over his job. When it failed in the middle of the night, the client still called him. In the Stratagems, the dashboard stays green, but he can only speak for the slice he’s watching.'],
+};
 function coffeeOrder(leaders,language){
   if(leaders.length>1)return {
     line:language?'Your tablemates have different coffee picks. Which cup would you choose?':'同桌们各推一杯，你会选哪一杯？',
@@ -66,7 +76,10 @@ function render(focus=false){
   document.title=t('heading')+' · The Third Cup';
   $('locale').textContent=lang?'简体中文':'English'; $('locale').lang=lang?'zh-CN':'en';
   renderRainToggle();
-  for(const id of ['eyebrow','heading','lead','arrival-title','arrival-scene','arrival-voice','arrival-ai-title','arrival-ai','start','intro-note','foot','result-kicker','review-title','chart-title','score-note','others-title','save','retry']) $(id).textContent=t(id);
+  for(const id of ['eyebrow','heading','lead','arrival-title','arrival-scene','arrival-voice','arrival-ai-title','arrival-ai','cast-title','cast-lead','start','intro-note','foot','result-kicker','review-title','chart-title','score-note','others-title','save','retry']) $(id).textContent=t(id);
+  if(view==='intro')$('cast-list').replaceChildren(...roles.map(({id,name})=>{
+    const row=make('div');row.append(make('dt',name),make('dd',bios[id][lang]));return row;
+  }));
   if(view==='quiz') renderQuestion(focus);
   if(view==='result') renderResult(focus);
 }
