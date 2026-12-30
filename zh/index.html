@@ -8,7 +8,7 @@
   <title>第三杯 · 咖啡、技术和那些故事</title>
   <link rel="icon" type="image/png" sizes="128x128" href="/assets/favicon.png">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-  <link rel="stylesheet" href="/css/style.css?v=7fad078936e1">
+  <link rel="stylesheet" href="/css/style.css?v=1b8f498b26e0">
   <script>
     // Progressive enhancement: only enable motion when JS + IntersectionObserver
     // are available and the user has not asked for reduced motion.
@@ -78,11 +78,18 @@
             <a class="btn btn-ghost" href="#stories" data-umami-event="hero_read_stories">读个故事</a>
             <a class="btn btn-ghost" href="#community" data-umami-event="hero_join_conversation">拉把椅子坐坐</a>
           </div>
-          <a class="hero-event" href="/zh/events/zodiac/" data-umami-event="zodiac_home_hero_open">
-            <img src="/events/zodiac/tiles/goat.png" width="64" height="64" alt="">
-            <span><span class="event-tag">2027 农历新年</span><strong>查查你的生肖</strong></span>
-            <span class="event-arrow" aria-hidden="true">→</span>
-          </a>
+          <div class="hero-events">
+            <a class="hero-event" href="/events/tablemate/" data-umami-event="tablemate_home_hero_open">
+              <img src="/events/tablemate/seat-mark.svg" width="64" height="64" alt="">
+              <span><span class="event-tag">社区活动 · 咖啡馆见</span><strong>你的同桌是谁？</strong></span>
+              <span class="event-arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="hero-event" href="/zh/events/zodiac/" data-umami-event="zodiac_home_hero_open">
+              <img src="/events/zodiac/tiles/goat.png" width="64" height="64" alt="">
+              <span><span class="event-tag">2027 农历新年</span><strong>查查你的生肖</strong></span>
+              <span class="event-arrow" aria-hidden="true">→</span>
+            </a>
+          </div>
         </div>
         <div class="atmosphere" hidden>
           <button id="listen" aria-pressed="false"><span aria-hidden="true">♫</span> <span>雨声</span></button>
@@ -92,6 +99,18 @@
     </section>
 
     <section class="wrap" id="coffee"></section>
+
+    <section class="wrap featured-events" aria-labelledby="featured-tablemate-title">
+      <div class="community-event">
+        <img src="/events/tablemate/seat-mark.svg" width="240" height="240" loading="lazy" alt="">
+        <div>
+          <p class="event-tag">社区活动 · 咖啡馆见</p>
+          <h2 id="featured-tablemate-title">你的同桌是谁？</h2>
+          <p>答九道 IT 情境题，看看哪位熟客会坐到你对面，再带走一张桌签。</p>
+          <div class="community-event-links"><a class="btn" href="/events/tablemate/" data-umami-event="tablemate_home_featured_open">来坐一会儿 <span aria-hidden="true">→</span></a><a class="text-link" href="/zh/events/" data-umami-event="tablemate_home_featured_list">全部社区活动</a></div>
+        </div>
+      </div>
+    </section>
 
     <section class="wrap featured-events" aria-labelledby="featured-event-title">
       <div class="community-event">

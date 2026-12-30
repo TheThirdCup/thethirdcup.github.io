@@ -74,11 +74,18 @@
             <a class="btn btn-ghost" href="#stories" data-umami-event="hero_read_stories">{{home.readStory}}</a>
             <a class="btn btn-ghost" href="#community" data-umami-event="hero_join_conversation">{{home.chair}}</a>
           </div>
-          <a class="hero-event" href="{{url:zodiac}}" data-umami-event="zodiac_home_hero_open">
-            <img src="/events/zodiac/tiles/goat.png" width="64" height="64" alt="">
-            <span><span class="event-tag">{{home.lunar}}</span><strong>{{home.findZodiac}}</strong></span>
-            <span class="event-arrow" aria-hidden="true">→</span>
-          </a>
+          <div class="hero-events">
+            <a class="hero-event" href="/events/tablemate/" data-umami-event="tablemate_home_hero_open">
+              <img src="/events/tablemate/seat-mark.svg" width="64" height="64" alt="">
+              <span><span class="event-tag">{{events.tablemateTag}}</span><strong>{{events.tablemateTitle}}</strong></span>
+              <span class="event-arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="hero-event" href="{{url:zodiac}}" data-umami-event="zodiac_home_hero_open">
+              <img src="/events/zodiac/tiles/goat.png" width="64" height="64" alt="">
+              <span><span class="event-tag">{{home.lunar}}</span><strong>{{home.findZodiac}}</strong></span>
+              <span class="event-arrow" aria-hidden="true">→</span>
+            </a>
+          </div>
         </div>
         <div class="atmosphere" hidden>
           <button id="listen" aria-pressed="false"><span aria-hidden="true">♫</span> <span>{{home.rain}}</span></button>
@@ -88,6 +95,18 @@
     </section>
 
     <section class="wrap" id="coffee"></section>
+
+    <section class="wrap featured-events" aria-labelledby="featured-tablemate-title">
+      <div class="community-event">
+        <img src="/events/tablemate/seat-mark.svg" width="240" height="240" loading="lazy" alt="">
+        <div>
+          <p class="event-tag">{{events.tablemateTag}}</p>
+          <h2 id="featured-tablemate-title">{{events.tablemateTitle}}</h2>
+          <p>{{events.tablemateIntro}}</p>
+          <div class="community-event-links"><a class="btn" href="/events/tablemate/" data-umami-event="tablemate_home_featured_open">{{events.tablematePlay}} <span aria-hidden="true">→</span></a><a class="text-link" href="{{url:events}}" data-umami-event="tablemate_home_featured_list">{{home.allEvents}}</a></div>
+        </div>
+      </div>
+    </section>
 
     <section class="wrap featured-events" aria-labelledby="featured-event-title">
       <div class="community-event">

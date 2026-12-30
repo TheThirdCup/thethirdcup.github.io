@@ -1,6 +1,7 @@
-import { roles } from './data.js';
-import { rounds } from './questions.js';
-import { followupFor, specificFollowup } from './followups.js?v=replies1';
+import { roles } from './data.js?v=copy1';
+import { rounds } from './questions.js?v=copy1';
+import { followupFor, specificFollowup } from './followups.js?v=copy1';
+export function cardShort(role){return role.short;}
 const questions = rounds[0];
 function shuffle(items, rng) {
   const copy = [...items];

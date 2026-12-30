@@ -12,8 +12,8 @@ export const roles = [
     ],
     "url": "https://dev.to/xulingfeng/stratagems-16-mark-left-a-hole-in-his-ai-audit-lena-counted-every-layer-2l7p",
     "short": [
-      "你会沿着结论往回找，看它靠哪些条件才成立。",
-      "You trace a conclusion back to the conditions that made it true."
+      "你会追问：这个结论在什么条件下成立？",
+      "You ask: Under what conditions did this finding hold?"
     ],
     "coffee": [
       "手冲咖啡",
@@ -33,8 +33,8 @@ export const roles = [
     ],
     "url": "https://dev.to/xulingfeng/stratagems-21-the-ai-thought-p-was-still-alive-p-was-already-gone-59h7",
     "short": [
-      "你会先保住能区分几种解释的线索，再判断发生了什么。",
-      "You preserve the clues that can distinguish competing explanations before deciding what happened."
+      "先留住能分辨几种解释的线索，再下判断。",
+      "You save clues that tell competing explanations apart before deciding."
     ],
     "coffee": [
       "浓缩咖啡",
@@ -54,8 +54,8 @@ export const roles = [
     ],
     "url": "https://dev.to/xulingfeng/stratagems-5-leo-walked-into-a-burning-house-he-walked-out-with-a-client-2afg",
     "short": [
-      "你先找出不能断的业务路径，再决定哪里能换、怎么退回去。",
-      "You identify what must stay running before choosing what to replace and how to roll back."
+      "你先保业务不断，再谈怎么换、怎么退。",
+      "You plan the switch and rollback around what must stay running."
     ],
     "coffee": [
       "澳白咖啡",
@@ -75,8 +75,8 @@ export const roles = [
     ],
     "url": "https://dev.to/xulingfeng/stratagems-11-lena-watched-her-own-ai-platform-get-cut-an-ember-stayed-3j59",
     "short": [
-      "你把产品外壳和真正有用的能力分开，再决定资源投在哪。",
-      "You separate the product from the capability people actually need before deciding where to invest."
+      "你不看招牌，看大家真用什么，再决定资源投在哪。",
+      "You look past the packaging and back what people actually use."
     ],
     "coffee": [
       "长黑咖啡",
@@ -96,8 +96,8 @@ export const roles = [
     ],
     "url": "https://dev.to/xulingfeng/stratagems-25-derek-changed-the-delay-the-ai-didnt-flinch-28ca",
     "short": [
-      "你把承诺拆成条件和证据，再判断今天能负责任地答应什么。",
-      "You break a promise into its conditions and evidence before deciding what you can responsibly commit to today."
+      "你先看条件和证据，再说今天能答应什么。",
+      "You check the conditions and evidence before deciding what you can promise today."
     ],
     "coffee": [
       "美式咖啡",
@@ -117,8 +117,8 @@ export const roles = [
     ],
     "url": "https://dev.to/xulingfeng/stratagems-27-alex-watched-the-ai-wait-he-said-everything-was-normal-10dd",
     "short": [
-      "你不只看面板绿不绿，还看真实用户此刻走不走得通。",
-      "You look past the green dashboard to see whether users can actually complete the workflow right now."
+      "别光看绿灯。用户现在能办完吗？",
+      "Green isn’t enough. Can users finish now?"
     ],
     "coffee": [
       "拿铁咖啡",

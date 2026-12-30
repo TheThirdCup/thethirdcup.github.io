@@ -1,10 +1,10 @@
-import { roles } from './data.js';
-import { score, point, deal, anchoredVoice } from './score.js?v=replies1';
+import { roles } from './data.js?v=copy1';
+import { score, point, deal, anchoredVoice, cardShort } from './score.js?v=copy1';
 import { rainStreams, paintCardRain } from './rain.js';
-import { regularPerspective } from './followups.js?v=replies1';
+import { regularPerspective } from './followups.js?v=copy1';
 
 const words={
-  eyebrow:['第三杯 · 试映席','THE THIRD CUP · PREVIEW'],heading:['你的同桌是谁？','Who’s at your table?'],
+  eyebrow:['第三杯 · 社区活动','THE THIRD CUP · COMMUNITY EVENT'],heading:['你的同桌是谁？','Who’s at your table?'],
   lead:['选你平常会先做的那一步，看看最后谁会坐到你对面。','Pick what you’d actually do first and see who comes to sit across from you.'],
   'arrival-title':['推门之后','Through the door'],
   'arrival-scene':['你推开第三杯的门，门铃响了一声。六位熟客今晚都在，有的靠窗，有的坐在角落。吧台只剩一个空位。','The bell rings as you step into The Third Cup. All six regulars are here tonight, some by the window, some in the corners. There’s one stool left at the bar.'],
@@ -260,6 +260,7 @@ $('form').addEventListener('submit',e=>{
   e.preventDefault(); if(!Number.isInteger(answers[step]))return;
   if(step<deck.length-1){step++;renderQuestion(true);return;}
   result=score(answers,deck);view='result';render(true);
+  try{globalThis.umami?.track('tablemate_complete')?.catch?.(()=>{});}catch{}
 });
 $('retry').addEventListener('click',()=>{finishTyping();deck=nextDeal();step=0;answers=[];result=null;$('status').textContent='';view='quiz';render(true);});
 $('save').addEventListener('click',async()=>{
@@ -289,7 +290,7 @@ $('save').addEventListener('click',async()=>{
     const quoteTop=traceBottom+18;
     const quoteSize=compact?36:43, gap=compact?39:65, spacing=compact?14:0;
     const rowHeight=Math.ceil(quoteSize*1.34);
-    const quotes=cardResult.leaders.map(role=>({role,rows:wrap('“'+role.short[langNow]+'”',quoteSize)}));
+    const quotes=cardResult.leaders.map(role=>({role,rows:wrap('“'+cardShort(role)[langNow]+'”',quoteSize)}));
     const blockHeight=quotes.reduce((n,{rows})=>n+gap+rowHeight*rows.length+spacing,0);
     const note=compact?null:anchoredVoice(cardResult.leaders[0],cardResult);
     const anchorRows=note?wrap(note.choice[langNow],36,bodyWidth-56):[];
