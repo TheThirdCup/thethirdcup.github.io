@@ -13,6 +13,10 @@ main{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:co
 main>section{flex-shrink:0}.quiz{width:100%}
 #foot{margin-top:auto;text-align:center;padding-top:24px}
 #quiz-foot{display:none}
+#first-question-note{margin:0 0 10px}
+.plain-details{margin:0 0 14px;padding:0 12px;background:#0c1912;border:1px solid var(--line);border-radius:4px}
+.plain-details summary{cursor:pointer;padding:10px 0;color:var(--green);font-size:.9rem}
+.plain-details p{margin:0;padding:0 0 10px;font-size:.95rem;color:var(--ink)}
 @media(max-width:760px){
   #quiz{padding-bottom:calc(var(--quiz-dock-height, 9rem) + 16px)}
   main:has(> #quiz:not([hidden])) > #foot{display:none}

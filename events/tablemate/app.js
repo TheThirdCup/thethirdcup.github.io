@@ -2,6 +2,7 @@ import { roles } from './data.js?v=copy1';
 import { score, point, deal, anchoredVoice, cardShort } from './score.js?v=copy1';
 import { rainStreams, paintCardRain } from './rain.js';
 import { regularPerspective } from './followups.js?v=copy1';
+import { plainFor } from './plain.js?v=plain1';
 
 const words={
   eyebrow:['第三杯 · 社区活动','THE THIRD CUP · COMMUNITY EVENT'],heading:['你的同桌是谁？','Who’s at your table?'],
@@ -24,6 +25,8 @@ const words={
   'result-kicker':['第三杯 · 今晚的桌签','THE THIRD CUP · YOUR PLACE CARD'],single:['今晚的同桌','At your table'],tie:['今晚的同桌（并列）','At your table (tied)'],close:['紧跟其后','Close behind'],
   'chart-title':['做事倾向','Working tendencies'],'score-note':['每位常客每轮都有 6 次被选中的机会。图和数字只表示你选了几次，不是能力等级或匹配概率。','Each regular appears in six scenes per round. The chart counts your picks, not skill levels or match probabilities.'],
   'chart-hint':['移到或轻点一条轴，查看对应角色。','Hover over or tap an axis to see the regular.'],
+  'first-question-note':['这不是技术考试，没有标准答案。选你最想先做的那一步。','This isn’t a tech exam. There’s no right answer. Pick what you’d actually do first.'],
+  'plain-title':['用白话说','In plain English'],
   'coffee-title':['今晚的咖啡','TONIGHT’S COFFEE'],
   'rain-pause':['暂停雨幕','Pause rain'],'rain-play':['播放雨幕','Play rain'],
   'others-title':['其他常客也留了句话','A word from the other regulars'],save:['下载桌签 PNG','Download PNG'],retry:['再坐一次','Start over'],
@@ -102,11 +105,20 @@ function render(focus=false){
   if(view==='quiz') renderQuestion(focus);
   if(view==='result') renderResult(focus);
 }
+let shownQuestionKey;
 function renderQuestion(focus){
   $('progress').textContent=(lang?'SCENE ':'场景 ')+`${String(step+1).padStart(2,'0')} / ${String(deck.length).padStart(2,'0')}`;
   $('bar').max=deck.length; $('bar').value=answers.filter(a=>Number.isInteger(a)).length;
   $('bar').setAttribute('aria-label',lang?'Quiz progress':'答题进度');
   $('question').textContent=deck[step].text[lang];
+  $('first-question-note').hidden=step!==0;
+  $('first-question-note').textContent=t('first-question-note');
+  const currentKey=deck[step].key, plain=plainFor(currentKey), details=$('plain-details');
+  if(shownQuestionKey!==currentKey)details.open=false;
+  shownQuestionKey=currentKey;
+  details.hidden=!plain;
+  $('plain-title').textContent=t('plain-title');
+  $('plain-text').textContent=plain?.[lang]??'';
   $('options').replaceChildren(...deck[step].options.map((o,i)=>{
     const l=make('label',null,'option'), radio=make('input');
     Object.assign(radio,{type:'radio',name:'answer',value:String(i),checked:answers[step]===i,required:true});
