@@ -1,6 +1,7 @@
 // A shared daily edition, without visitor tracking or a server-side database.
-function guestEdition(posts, now = Date.now()) {
-  const day = Math.floor((now + 8 * 3600000) / 86400000);
+const guestDay = now => Math.floor((now + 8 * 3600000) / 86400000);
+function guestEdition(posts, now = Date.now(), retained = []) {
+  const day = guestDay(now);
   const cutoff = (day - 3) * 86400000 - 8 * 3600000;
   const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
   const authors = new Map();
@@ -26,13 +27,18 @@ function guestEdition(posts, now = Date.now()) {
   });
   // Manual rounds also include new writers. Exhaust older posts per author first.
   const ring = order.concat(all.filter(k => !order.includes(k)));
+  const available = new Map([...authors.values()].flatMap(a => [...a.values()]).map(p => [p.id ?? p.url, p]));
+  const kept = retained.map(p => available.get(p.id ?? p.url));
+  const preserved = kept.length > 0 && kept.length === daily.length && kept.every(Boolean) &&
+    new Set(kept.map(p => p.profile.toLowerCase())).size === kept.length;
+  const showing = preserved ? kept : daily;
   const queues = new Map(ring.map(key => {
     const queue = list(key).sort((a,b) => Number(eligible(b))-Number(eligible(a)));
-    const pos = queue.findIndex(p => daily.includes(p));
+    const pos = queue.findIndex(p => showing.includes(p));
     return [key, queue.slice(pos+1).concat(queue.slice(0,pos+1))];
   }));
   let cursor = daily.length;
-  let current = daily;
+  let current = showing;
   function next(banner) {
     const excluded = new Set(current.map(p => p.url));
     const picks = [];
@@ -50,5 +56,6 @@ function guestEdition(posts, now = Date.now()) {
     if (picks.length===daily.length) current=picks;
     return current;
   }
-  return {day,daily,next,canRotate: [...authors.values()].filter(a=>[...a.values()].some(p=>!daily.includes(p))).length >= daily.length && daily.length>0};
+  return {day, showing, preserved, next, canRotate: showing.length>0 &&
+    [...authors.values()].filter(a=>[...a.values()].some(p=>!showing.includes(p))).length >= showing.length};
 }

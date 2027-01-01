@@ -81,34 +81,54 @@
 
   const catalog = window.CAFE_POSTS?.length ? window.CAFE_POSTS : stories;
   const itemsByUrl = new Map(stories.map(s => [s.url, s]));
+  const itemsById = new Map(stories.filter(s => s.id != null).map(s => [s.id, s]));
+  const storyKey = s => s.id ?? s.url;
+  function pickExcerpt(pick, fallback) {
+    const key = pick?.excerptKey;
+    const localized = lang === 'zh-CN' && key && translate(key);
+    return (localized && localized !== key ? localized : pick?.excerpt) || fallback;
+  }
   let slides = catalog.map(s => {
-    const pick=itemsByUrl.get(s.url);
-    return {...s,...pick,...(pick&&lang==='zh-CN'?{excerpt:translate(`home.${pick.event==='story_featured'?'warExcerpt':pick.event==='story_docs'?'docsExcerpt':'testExcerpt'}`)}:{})};
+    const pick = itemsById.get(s.id) || itemsByUrl.get(s.url);
+    return {...s,...pick,excerpt:pickExcerpt(pick,s.excerpt)};
   });
   const get = id => document.getElementById(id);
   const round = get('another-round');
   let edition, manual = false, showing = [];
-  function displayGuests(posts) {
+  const cardFields = ['url','title','profile','author','avatar','image','imageAlt','excerpt','date','minutes','featured','event'];
+  const sameCard = (a,b) => a && b && cardFields.every(key => a[key] === b[key]);
+  function guestCards(posts) {
+    return posts.length !== showing.length || posts.some((p,i) => !sameCard(p,showing[i]))
+      ? posts.map(p => makeCard({...p,event:'guest_story'},false)) : null;
+  }
+  function displayGuests(posts, cards) {
+    if (cards) secondaryHost.replaceChildren(...cards);
     showing = posts;
     get('guest-table').hidden = !posts.length;
     round.hidden = !edition.canRotate;
-    secondaryHost.replaceChildren(...posts.map(p => makeCard({...p,event:'guest_story'},false)));
   }
-  function refreshGuests() {
-    const fresh = guestEdition(slides);
-    if (edition?.day === fresh.day && manual && showing.every(p => slides.some(s => s.url === p.url))) return;
-    manual = false;
-    edition = fresh;
-    if (JSON.stringify(showing) !== JSON.stringify(edition.daily)) displayGuests(edition.daily);
-    round.hidden = !edition.canRotate;
+  function prepareGuests(posts) {
+    const now = Date.now();
+    const keep = edition?.day === guestDay(now) && manual;
+    const fresh = guestEdition(posts,now,keep ? showing : []);
+    const cards = guestCards(fresh.showing);
+    return () => {
+      edition = fresh;
+      manual = fresh.preserved;
+      displayGuests(fresh.showing,cards);
+    };
   }
-  refreshGuests();
+  prepareGuests(slides)();
   round.onclick = () => {
+    if (!edition.canRotate) return;
     manual = true;
-    displayGuests(edition.next(slides[index]?.url));
+    const posts = edition.next(slides[index]?.url);
+    displayGuests(posts,guestCards(posts));
   };
   function checkDate() {
-    if (!document.hidden && Math.floor((Date.now()+28800000)/86400000) !== edition.day) refreshGuests();
+    if (document.hidden) return;
+    if (guestDay(Date.now()) !== edition.day) prepareGuests(slides)();
+    updateLight();
   }
   document.addEventListener('visibilitychange',checkDate);
   setInterval(checkDate,60000);
@@ -118,22 +138,32 @@
   const playback = get('playback');
   const archive = get('archive');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let index = 0, interacted = false;
+  let index = 0, interacted = false, userQuiet = false, displayedStory;
   let stopped = false, hovering = false, inView = false, timer;
   const still = get('still');
   const hero = document.querySelector('.hero');
-  const hour = new Date().getHours();
-  hero.dataset.hour = hour < 6 || hour >= 21 ? 'night' : hour < 11 ? 'morning' : hour < 17 ? 'day' : 'evening';
-  function setQuiet(value) {
+  function updateLight() {
+    const hour = new Date().getHours();
+    hero.dataset.hour = hour < 6 || hour >= 21 ? 'night' : hour < 11 ? 'morning' : hour < 17 ? 'day' : 'evening';
+  }
+  updateLight();
+  const quiet = () => reduced.matches || userQuiet;
+  function applyQuiet() {
+    const value = quiet();
     document.body.classList.toggle('quiet',value);
     still.textContent = t(value?'resume':'pause');
     still.setAttribute('aria-pressed',String(value));
+    still.disabled = reduced.matches;
+    if (value) hero.style.setProperty('--drift','0px');
     schedule();
   }
-  still.onclick = () => setQuiet(!document.body.classList.contains('quiet'));
+  still.onclick = () => {
+    if (reduced.matches) return;
+    userQuiet = !userQuiet; applyQuiet();
+  };
   document.querySelector('.atmosphere').hidden=false;
   hero.addEventListener('pointermove', e=>{
-    if (e.pointerType!=='mouse' || document.body.classList.contains('quiet')) return;
+    if (e.pointerType!=='mouse' || quiet()) return;
     hero.style.setProperty('--drift',`${(e.clientX/innerWidth-.5)*14}px`);
   });
   hero.onpointerleave=()=>hero.style.setProperty('--drift','0px');
@@ -171,21 +201,41 @@
   }
   function schedule() {
     clearTimeout(timer);
-    const running = !stopped && !document.body.classList.contains('quiet') && !hovering && inView && !document.hidden && !document.querySelector('dialog[open]') && slides.length > 1;
+    const paused = stopped || quiet();
+    const running = !paused && !hovering && inView && !document.hidden && !document.querySelector('dialog[open]') && slides.length > 1;
     controls.classList.toggle('running', running);
-    const paused = stopped || document.body.classList.contains('quiet');
     playback.textContent = paused ? '▶' : 'Ⅱ';
     playback.setAttribute('aria-label', t(paused?'play':'pauseRotation'));
+    playback.setAttribute('aria-disabled',String(quiet()));
     playback.title = playback.getAttribute('aria-label');
-    featuredHost.setAttribute('aria-live', stopped ? 'polite' : 'off');
+    featuredHost.setAttribute('aria-live', paused ? 'polite' : 'off');
     if (running) timer = setTimeout(() => render(index + 1), slideDuration);
   }
-  function render(n) {
-    if (!slides.length) return;
-    index = (n + slides.length) % slides.length;
-    const card = makeCard(slides[index], true);
-    card.querySelector('img').loading = 'eager';
-    featuredHost.replaceChildren(card);
+  function prepareFeatured(story) {
+    if (displayedStory && storyKey(story) === storyKey(displayedStory) && sameCard(story,displayedStory)) return () => {};
+    const card = makeCard(story,true);
+    return () => {
+      const focused = document.activeElement;
+      const old = featuredHost.firstElementChild;
+      if (displayedStory && storyKey(story) === storyKey(displayedStory)) {
+        // Keep the story and byline anchors themselves, including keyboard focus.
+        for (const [i, link] of [...card.children].entries()) {
+          const target = old.children[i];
+          for (const attr of ['href','data-umami-event']) {
+            if (link.hasAttribute(attr)) target.setAttribute(attr,link.getAttribute(attr));
+            else target.removeAttribute(attr);
+          }
+          target.replaceChildren(...link.childNodes);
+        }
+      } else {
+        const focusTarget = old?.contains(focused) ? card.children[focused.classList.contains('byline') ? 1 : 0] : null;
+        featuredHost.replaceChildren(card);
+        focusTarget?.focus({preventScroll:true});
+      }
+      displayedStory = story;
+    };
+  }
+  function updateReader() {
     previews();
     get('position').textContent = String(index+1).padStart(2,'0') + ' / ' + slides.length;
     controls.hidden = false;
@@ -193,13 +243,20 @@
     void controls.offsetWidth;
     schedule();
   }
+  function render(n) {
+    if (!slides.length) return;
+    index = (n + slides.length) % slides.length;
+    prepareFeatured(slides[index])();
+    updateReader();
+  }
   function move(step) { interacted = true; stopped = true; render(index + step); }
   get('previous').onclick = () => move(-1);
   get('next').onclick = () => move(1);
   playback.onclick = () => {
+    if (quiet()) return;
     interacted = true;
-    if(document.body.classList.contains('quiet')) { stopped=false;setQuiet(false); }
-    else {stopped = !stopped;schedule();}
+    stopped = !stopped;
+    schedule();
   };
   featuredHost.onmouseenter = () => { hovering = true; schedule(); };
   featuredHost.onmouseleave = () => { hovering = false; schedule(); };
@@ -230,8 +287,8 @@
     if(Math.abs(dx)>48){suppressClickUntil=Date.now()+350;move(dx<0?1:-1);}
   });
   window.addEventListener('pointercancel',()=>{dragStart=null;touch=null});
-  reduced.addEventListener('change', () => setQuiet(reduced.matches));
-  setQuiet(reduced.matches);
+  reduced.addEventListener('change', applyQuiet);
+  applyQuiet();
   new MutationObserver(schedule).observe(document.body,{attributes:true,subtree:true,attributeFilter:['open']});
   document.addEventListener('visibilitychange', schedule);
   render(index);
@@ -240,57 +297,113 @@
   } else { inView=true; schedule(); }
 
   const filter=get('filter');
-  function search(){
-    const q=filter.value.toLowerCase().trim();
-    const found=slides.filter(s=>[s.title,s.author,s.profile].join(' ').toLowerCase().includes(q));
-    get('matches').textContent=t('matches',{found:found.length,total:slides.length});
-    get('results').replaceChildren(...found.map(s=>{
-      const link=document.createElement('a');
-      link.href=s.url; link.target='_blank'; link.rel='noopener noreferrer';link.textContent=s.title;
-      const info=document.createElement('small'); info.textContent=s.author+' · '+fmtDate(s.date)+' · '+minutes(s.minutes);
-      link.append(info);return link;
-    }));
+  function setText(node,text) {
+    if (node.textContent !== text) node.textContent = text;
   }
+  function syncStoryLinks(host, entries, fallback) {
+    const old = [...host.children];
+    const byKey = new Map(old.map(link => [link.dataset.storyId,link]));
+    const active = document.activeElement;
+    const activeIndex = old.indexOf(active);
+    const scroll = host.scrollTop;
+    entries.forEach(({key, url, title, meta},i) => {
+      let link = byKey.get(key);
+      if (!link) {
+        link = document.createElement('a');
+        link.target = '_blank'; link.rel = 'noopener noreferrer';
+        link.dataset.storyId = key;
+        link.append(document.createElement('span'),document.createElement('small'));
+      }
+      if (link.getAttribute('href') !== url) link.href = url;
+      setText(link.firstElementChild,title);
+      setText(link.lastElementChild,meta);
+      if (host.children[i] !== link) host.insertBefore(link,host.children[i] || null);
+      byKey.delete(key);
+    });
+    for (const link of byKey.values()) link.remove();
+    host.scrollTop = scroll;
+    if (activeIndex >= 0) {
+      const target = active.parentNode === host ? active : host.children[Math.min(activeIndex,entries.length-1)] || fallback;
+      if (document.activeElement !== target) target.focus({preventScroll:target === active});
+    }
+  }
+  const storyLink = (s, prefix = '', suffix = '') => ({
+    key:String(storyKey(s)), url:s.url, title:s.title,
+    meta:prefix+fmtDate(s.date)+(s.minutes ? ' · '+minutes(s.minutes) : '')+suffix
+  });
+  function prepareSearch(posts){
+    const q = filter.value.toLowerCase().trim();
+    const found = posts.filter(s=>[s.title,s.author,s.profile].join(' ').toLowerCase().includes(q));
+    const entries = found.map(s => storyLink(s,s.author+' · '));
+    const matches = t('matches',{found:found.length,total:posts.length});
+    return () => {
+      setText(get('matches'),matches);
+      syncStoryLinks(get('results'),entries,filter);
+    };
+  }
+  const search = () => prepareSearch(slides)();
   get('archive-open').textContent=t('browse',{count:slides.length});
   get('archive-open').onclick=()=>{filter.value='';search();archive.showModal();schedule();};
   archive.onclose=schedule; filter.oninput=search;
 
-  const writerCard=get('writer-card');
-  function openWriter(key) {
-    const posts=slides.filter(s=>s.profile?.toLowerCase()===key);
-    if(!posts.length)return;
-    get('writer-name').textContent=posts[0].author;
-    get('writer-total').textContent=t(posts.length===1?'writerOne':'writerMany',{count:posts.length});
-    get('writer-link').href='https://dev.to/'+posts[0].profile;
-    const more=get('writer-more');
-    const show=count=>{
-      get('writer-posts').replaceChildren(...posts.slice(0,count).map(s=>{
-        const a=document.createElement('a');a.href=s.url;a.target='_blank';a.rel='noopener noreferrer';
-        a.textContent=s.title;
-        const meta=document.createElement('small');meta.textContent=fmtDate(s.date)+' · '+minutes(s.minutes)+' ↗';
-        a.append(meta);return a;
-      }));
-      more.hidden=posts.length<=count;
+  const writerCard=get('writer-card'), more=get('writer-more');
+  const closeWriter = writerCard.querySelector('form button');
+  let writerKey, writerExpanded;
+  function prepareWriter(catalog) {
+    const posts = catalog.filter(s => s.profile?.toLowerCase() === writerKey);
+    if (!posts.length) {
+      const priorIndex = [...get('writers').children].findIndex(li => li.dataset.profile === writerKey);
+      return () => {
+        writerCard.close();
+        const writers = get('writers').children;
+        (writers[Math.min(priorIndex,writers.length-1)]?.firstElementChild || get('archive-open')).focus();
+      };
+    }
+    const {author,profile} = posts[0];
+    const total = t(posts.length===1?'writerOne':'writerMany',{count:posts.length});
+    const entries = posts.slice(0,writerExpanded ? posts.length : 3).map(s => storyLink(s,'',' ↗'));
+    return () => {
+      setText(get('writer-name'),author);
+      setText(get('writer-total'),total);
+      get('writer-link').href = 'https://dev.to/'+profile;
+      syncStoryLinks(get('writer-posts'),entries,closeWriter);
+      const hideMore = writerExpanded || posts.length <= 3;
+      if (hideMore && document.activeElement === more) closeWriter.focus({preventScroll:true});
+      more.hidden = hideMore;
     };
-    show(3);more.onclick=()=>{show(posts.length);get('writer-posts').children[3]?.focus()};
+  }
+  function openWriter(key) {
+    if (!slides.some(s => s.profile?.toLowerCase() === key)) return;
+    writerKey = key; writerExpanded = false;
+    prepareWriter(slides)();
     writerCard.showModal();get('writer-posts').scrollTop=0;
   }
+  more.onclick = () => {
+    writerExpanded = true;
+    prepareWriter(slides)();
+    get('writer-posts').children[3]?.focus();
+  };
 
   // Count distinct contributors, not members or comments. Newest byline wins.
-  function showWriters(posts) {
+  function prepareWriters(posts) {
     const writers = new Map();
     for (const post of posts) {
       if (!post.profile) continue;
       const key = post.profile.toLowerCase();
       if (!writers.has(key)) writers.set(key, post);
     }
-    const list = get('writers');
-    const links = new Map([...list.children].map(li => [li.dataset.profile, li]));
-    let i = 0;
     const byName = new Intl.Collator('en', {sensitivity:'base', numeric:true, ignorePunctuation:true});
     const sortName = writer => writer.author.normalize('NFKC').replace(/^[^\p{L}\p{N}]+/u,'') || writer.profile;
     const ordered = [...writers].sort(([a,x],[b,y]) =>
       byName.compare(sortName(x),sortName(y)) || byName.compare(a,b));
+    const storyCount = t(posts.length===1?'storyOne':'storyMany',{count:posts.length});
+    const voiceCount = t(writers.size===1?'voiceOne':'voiceMany',{count:writers.size});
+    return () => showWriters(ordered,storyCount,voiceCount);
+  }
+  function showWriters(ordered,storyCount,voiceCount) {
+    const list = get('writers');
+    const links = new Map([...list.children].map(li => [li.dataset.profile, li]));
+    let i = 0;
     for (const [key, writer] of ordered) {
       const li = links.get(key) || document.createElement('li');
       if (!links.has(key)) {
@@ -309,6 +422,7 @@
         li.append(link);
       }
       const link = li.firstElementChild;
+      link.href = 'https://dev.to/' + writer.profile;
       link.lastElementChild.textContent = writer.author;
       link.title = writer.author + ' · @' + writer.profile;
       const portrait = link.firstElementChild;
@@ -323,19 +437,22 @@
         }
       }
       if (list.children[i] !== li) list.insertBefore(li,list.children[i] || null);
+      links.delete(key);
       i++;
     }
-    for (const [key,li] of links) if (!writers.has(key)) li.remove();
-    get('story-count').textContent = t(posts.length===1?'storyOne':'storyMany',{count:posts.length});
-    get('voice-count').textContent = t(writers.size===1?'voiceOne':'voiceMany',{count:writers.size});
-    get('voices').hidden = !writers.size;
+    for (const li of links.values()) li.remove();
+    setText(get('story-count'),storyCount);
+    setText(get('voice-count'),voiceCount);
+    get('voices').hidden = !ordered.length;
   }
-  showWriters(slides);
+  prepareWriters(slides)();
 
   // The bundled catalogue paints immediately. Replace it only after a complete
   // public DEV response; no author credentials, no partial page overwrites.
   const refreshMs = 5 * 60 * 1000;
-  let loading = false, refreshed = 0, firstFetch = true;
+  const pageSize = 100, maxPages = 20;
+  const pageDrift = Symbol('DEV page drift');
+  let loading = false, refreshed = 0, firstFetch = true, partial = false;
   function setStorySource(source) {
     controls.dataset.source = source;
     const note = get('story-source');
@@ -343,60 +460,116 @@
     note.hidden = false;
   }
   setStorySource('loading');
+  function normalizeArticle(a) {
+    const user = a?.user;
+    if (!Number.isSafeInteger(a?.id) || a.id <= 0 || typeof a.title !== 'string' || !a.title.trim() ||
+        a.organization?.username !== 'thethirdcup' || typeof a.url !== 'string' ||
+        !/^https:\/\/dev\.to\/thethirdcup\/[\w%-]+$/.test(a.url) ||
+        typeof user?.username !== 'string' || !/^[\w-]+$/.test(user.username) ||
+        (user.name != null && typeof user.name !== 'string') ||
+        typeof a.published_at !== 'string' || !/^\d{4}-\d{2}-\d{2}T/.test(a.published_at) ||
+        !Number.isFinite(Date.parse(a.published_at)) ||
+        (a.reading_time_minutes != null && (!Number.isSafeInteger(a.reading_time_minutes) || a.reading_time_minutes < 0))) {
+      throw Error('Invalid article');
+    }
+    const devImage = value => typeof value === 'string' && value.startsWith('https://media2.dev.to/') ? value : undefined;
+    const pick = itemsById.get(a.id) || itemsByUrl.get(a.url);
+    const cover = devImage(a.cover_image);
+    return {
+      id:a.id, title:a.title.trim(), url:a.url, author:user.name?.trim() || user.username,
+      profile:user.username, date:a.published_at.slice(0,10), avatar:devImage(user.profile_image_90),
+      published:Date.parse(a.published_at), minutes:a.reading_time_minutes,
+      excerpt:pickExcerpt(pick,typeof a.description === 'string' ? a.description.trim() : ''),
+      image:cover || pick?.image, imageAlt:cover ? undefined : pick?.imageAlt,
+      event:pick?.event || 'story_carousel', featured:pick?.featured
+    };
+  }
+  async function readDevStories(signal) {
+    async function readPage(page) {
+      signal.throwIfAborted();
+      const response = await fetch(`https://dev.to/api/organizations/thethirdcup/articles?per_page=${pageSize}&page=${page}`, {
+        credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', signal
+      });
+      if (!response.ok) throw Error('DEV unavailable');
+      const batch = await response.json();
+      signal.throwIfAborted();
+      if (!Array.isArray(batch) || batch.length > pageSize) throw Error('Unexpected data');
+      return batch.map(normalizeArticle);
+    }
+    const articles = new Map(), urls = new Set();
+    let firstIds;
+    for (let page = 1; page <= maxPages; page++) {
+      const batch = await readPage(page);
+      if (page === 1) firstIds = batch.map(a => a.id);
+      for (const article of batch) {
+        if (articles.has(article.id) || urls.has(article.url)) {
+          if (page > 1) throw pageDrift;
+          throw Error('Duplicate articles');
+        }
+        articles.set(article.id,article);
+        urls.add(article.url);
+      }
+      if (batch.length < pageSize) {
+        if (!articles.size) throw Error('Empty response');
+        if (page > 1) {
+          // DEV supplies offset pages, not a snapshot token. Reject visible drift
+          // instead of advertising a collection that may have skipped an article.
+          const head = await readPage(1);
+          if (head.length !== firstIds.length || head.some((a,i) => a.id !== firstIds[i])) throw pageDrift;
+        }
+        return [...articles.values()].sort((a,b) => b.published-a.published || b.id-a.id);
+      }
+    }
+    throw Error('Too many pages');
+  }
   async function refreshStories() {
     if (loading || document.hidden || Date.now() - refreshed < refreshMs) return;
     loading = true;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 15000);
     try {
-      const articles = new Map();
-      for (let page = 1; ; page++) {
-        const response = await fetch(`https://dev.to/api/organizations/thethirdcup/articles?per_page=100&page=${page}`, {
-          credentials: 'omit', referrerPolicy: 'no-referrer', signal: controller.signal
-        });
-        if (!response.ok) throw Error('DEV unavailable');
-        const batch = await response.json();
-        if (!Array.isArray(batch)) throw Error('Unexpected data');
-        const before = articles.size;
-        for (const a of batch) {
-          if (!a.id || !a.title || a.organization?.username !== 'thethirdcup' ||
-              !a.url?.startsWith('https://dev.to/thethirdcup/') || !a.user?.username ||
-              !Number.isFinite(Date.parse(a.published_at))) throw Error('Invalid article');
-          const pick = itemsByUrl.get(a.url);
-          articles.set(a.id, {
-            id:a.id, title:a.title, url:a.url, author:a.user.name || a.user.username,
-            profile:encodeURIComponent(a.user.username), date:a.published_at.slice(0,10),
-            avatar:a.user.profile_image_90?.startsWith('https://media2.dev.to/') ? a.user.profile_image_90 : undefined,
-            published:Date.parse(a.published_at), minutes:a.reading_time_minutes,
-            excerpt:(pick&&lang==='zh-CN'?translate(`home.${pick.event==='story_featured'?'warExcerpt':pick.event==='story_docs'?'docsExcerpt':'testExcerpt'}`):pick?.excerpt) || String(a.description || '').trim(),
-            image:pick?.image || (a.cover_image?.startsWith('https://media2.dev.to/') ? a.cover_image : ''),
-            imageAlt:pick?.imageAlt,
-            event:pick?.event || 'story_carousel', featured:pick?.featured
-          });
+      let next;
+      try {
+        next = await readDevStories(controller.signal);
+      } catch (error) {
+        if (error === pageDrift) {
+          // Try once more within the same timeout in case the list has settled.
+          try { next = await readDevStories(controller.signal); } catch { /* keep the current catalogue */ }
         }
-        if (batch.length < 100) break;
-        if (articles.size === before) throw Error('Repeated page');
       }
-      if (!articles.size) throw Error('Empty response');
-      const current = slides[index];
-      const next = [...articles.values()].sort((a,b) => b.published-a.published || b.id-a.id);
-      const retained = next.findIndex(s => s.id === current?.id);
+      if (!next) {
+        setStorySource(partial ? 'story-partial' : firstFetch ? 'snapshot' : 'last-good');
+        return;
+      }
+      const current = displayedStory || slides[index];
+      const retained = current ? next.findIndex(s => storyKey(s) === storyKey(current) ||
+        (current.id == null && s.url === current.url)) : -1;
       const keep = retained >= 0 && (!firstFetch || interacted || hovering || archive.open || featuredHost.contains(document.activeElement));
+      const nextIndex = keep ? retained : 0;
+      let updates;
+      try {
+        const featured = prepareFeatured(next[nextIndex]);
+        const browse = t('browse',{count:next.length});
+        updates = [prepareGuests(next), prepareWriters(next), featured, updateReader,
+          () => setText(get('archive-open'),browse)];
+        if (archive.open) updates.push(prepareSearch(next));
+        if (writerCard.open) updates.push(prepareWriter(next));
+      } catch {
+        setStorySource(partial ? 'story-partial' : 'story-render-failed');
+        return;
+      }
       slides = next;
-      window.dispatchEvent(new CustomEvent('cafe:posts',{detail:slides}));
-      refreshGuests();
-      showWriters(slides);
-      if (keep) {
-        index = retained;
-        previews();
-        get('position').textContent = String(index+1).padStart(2,'0')+' / '+slides.length;
-      } else render(0);
-      get('archive-open').textContent = t('browse',{count:slides.length});
-      if (archive.open) search();
+      index = nextIndex;
+      partial = false;
+      for (const update of updates) {
+        try { update(); } catch (error) {
+          partial = true;
+          console.warn('Unable to update a story view.',error);
+        }
+      }
       firstFetch = false;
-      setStorySource('dev');
-    } catch {
-      setStorySource(firstFetch ? 'snapshot' : 'last-good');
+      setStorySource(partial ? 'story-partial' : 'dev');
+      window.dispatchEvent(new CustomEvent('cafe:posts',{detail:slides}));
     } finally {
       clearTimeout(timeout); loading = false; refreshed = Date.now();
     }
@@ -412,7 +585,7 @@
     shelfControls.firstElementChild.disabled=shelf.scrollLeft<1;
     shelfControls.lastElementChild.disabled=shelf.scrollLeft+shelf.clientWidth>=shelf.scrollWidth-1;
   }
-  shelfControls.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>shelf.scrollBy({left:(i?1:-1)*shelf.clientWidth*.8,behavior:reduced.matches?'instant':'smooth'}));
+  shelfControls.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>shelf.scrollBy({left:(i?1:-1)*shelf.clientWidth*.8,behavior:quiet()?'instant':'smooth'}));
   shelf.onscroll=alignShelf;window.addEventListener('resize',alignShelf);alignShelf();
 
   var motion = document.documentElement.classList.contains('has-motion');

@@ -2,6 +2,7 @@
 (() => {
   const {lang,t}=globalThis.TTC_I18N;
   const interval = 15 * 60 * 1000;
+  const confirmedVersions = new Map();
   let checked = 0;
 
   async function updateProject({repo, prefix, beta}) {
@@ -20,7 +21,7 @@
     try {
       const endpoint = beta ? 'releases?per_page=30' : 'releases/latest';
       const response = await fetch(`https://api.github.com/repos/${repo}/${endpoint}`, {
-        credentials: 'omit', referrerPolicy: 'no-referrer', signal: controller.signal
+        cache: 'no-cache', credentials: 'omit', referrerPolicy: 'no-referrer', signal: controller.signal
       });
       if (!response.ok) throw Error('No release data');
       const data = await response.json();
@@ -36,19 +37,22 @@
       const zip = `Local-Translator-${number}.zip`;
       const url = `${releases}/download/${tag}/${zip}`;
       const ready = !beta && Array.isArray(r.assets) && r.assets.some(a => a?.name === zip && a.state === 'uploaded' &&
-        a.size > 0 && a.browser_download_url === url);
+        Number.isSafeInteger(a.size) && a.size > 0 && a.browser_download_url === url);
       version.textContent = `v${number}`;
       date.dateTime = r.published_at;
       date.textContent = t('ui.released',{date:new Date(r.published_at).toLocaleDateString(lang, {
         month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC'
       })});
+      confirmedVersions.set(repo, version.textContent);
       version.hidden = date.hidden = false;
       notes.href = r.html_url;
       notes.textContent = t('ui.whatsNew');
       download.href = ready ? url : r.html_url;
       download.textContent = beta ? t('home.relayCurrentRelease') : ready ? t('ui.zip') : fallbackDownload;
     } catch {
-      version.hidden = date.hidden = true;
+      const confirmed = confirmedVersions.get(repo);
+      version.hidden = date.hidden = !confirmed;
+      if (confirmed) version.textContent = `${confirmed} · ${t('ui.releaseStale')}`;
       notes.href = download.href = fallback;
       notes.textContent = fallbackNotes;
       download.textContent = fallbackDownload;

@@ -5,10 +5,12 @@
 
 window.TTC_STORIES = [
   {
+    id: 5267853,
     title: "Something New Is Brewing: AI, Ego & The Art of War",
     author: "XU LINGFENG",
     profile: 'xulingfeng', minutes: 5,
     excerpt: 'Every check on the dashboard was green. Someone at the café asked: “Wait, what exactly were we checking?”',
+    excerptKey: 'home.warExcerpt',
     date: "2026-12-15",
     url: "https://dev.to/thethirdcup/something-new-is-brewing-ai-ego-the-art-of-war-992",
     image: "assets/story-ai-ego-art-of-war.webp",
@@ -17,10 +19,12 @@ window.TTC_STORIES = [
     event: "story_featured"
   },
   {
+    id: 5280399,
     title: "Nobody Orders the Documentation",
     author: "Nnamdi Felix Ibe",
     profile: 'ndcodes', minutes: 4,
     excerpt: 'What if the same pipeline that ships your code could keep the documentation up to date?',
+    excerptKey: 'home.docsExcerpt',
     date: "2026-12-16",
     url: "https://dev.to/thethirdcup/nobody-orders-the-documentation-1m1o",
     image: "assets/story-documentation.webp",
@@ -29,10 +33,12 @@ window.TTC_STORIES = [
     event: "story_docs"
   },
   {
+    id: 5229743,
     title: "The Third Cup: My AI Fixed the Test by Skipping It",
     author: "CatNight A",
     profile: 'acatnigh', minutes: 8,
     excerpt: 'The build turned green. One test quietly disappeared from the run.',
+    excerptKey: 'home.testExcerpt',
     date: "2026-12-15",
     url: "https://dev.to/thethirdcup/the-third-cup-my-ai-fixed-the-test-by-skipping-it-51o5",
     image: "assets/story-ai-fixed-test.gif",

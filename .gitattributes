@@ -1,0 +1,2 @@
+# Pin checkout and index line endings so cache keys hash the bytes Pages serves.
+* text=auto eol=lf

@@ -2,7 +2,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { createAssetVersioner } from './version-assets.mjs';
 
 const root = new URL('../', import.meta.url);
 const languages = [
@@ -12,6 +12,8 @@ const languages = [
 const routes = new Map([
   ['home', ''], ['events', 'events/'], ['zodiac', 'events/zodiac/'],
 ]);
+const independent = new Map([['tablemate', 'events/tablemate/']]);
+const versionAssets = createAssetVersioner(root);
 const origin = 'https://thethirdcup.org';
 const wordmark = '<span class="brand-name" lang="en">The Third Cup</span>';
 const escape = s => String(s).replace(/[&<>"']/g, x => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
@@ -19,7 +21,7 @@ const pathFor = (language, route) => `/${language.prefix}${routes.get(route)}`;
 const json = value => JSON.stringify(value).replace(/</g, '\\u003c');
 const check = process.argv.includes('--check');
 const selected = process.argv.find(x=>x.startsWith('--route='))?.slice(8);
-assert(!selected || routes.has(selected), `Unknown route ${selected}`);
+assert(!selected || routes.has(selected) || independent.has(selected), `Unknown route ${selected}`);
 const read = path => readFile(new URL(path, root), 'utf8');
 const messages = new Map();
 for (const {lang} of languages) messages.set(lang, JSON.parse(await read(`locales/${lang}.json`)));
@@ -36,7 +38,7 @@ for (const [lang, data] of messages) {
 async function output(path, text) {
   const target = new URL(path, root);
   if (check) {
-    assert.equal(await read(path), text, `${path} is stale; run node scripts/build-locales.mjs`);
+    assert(await read(path) === text, `${path} is stale; run node scripts/build-locales.mjs`);
   } else {
     await mkdir(dirname(fileURLToPath(target)), {recursive:true});
     await writeFile(target, text);
@@ -56,7 +58,7 @@ for (const [route] of routes) {
     const pageMessages=Object.fromEntries(Object.entries(dict).filter(([key])=>key.startsWith('common.')||
       (route==='home'?!key.startsWith('zodiac.')&&!key.startsWith('events.'):key.startsWith(`${route}.`)||route==='zodiac'&&key==='events.find')));
     const bundle = `<script id="ttc-messages" type="application/json">${json({lang,messages:pageMessages})}</script>\n  <script src="/js/i18n.js"></script>`;
-    let html = template.replace(/\{\{([^{}]+)\}\}/g, (_, key) => {
+    const html = template.replace(/\{\{([^{}]+)\}\}/g, (_, key) => {
       if (key === 'lang') return lang;
       if (key === 'wordmark') return wordmark;
       if (key === 'seo') return seo;
@@ -70,14 +72,16 @@ for (const [route] of routes) {
       assert(Object.hasOwn(dict,key), `${lang}/${route}: unknown key ${key}`);
       return escape(dict[key]);
     });
-    const refs = [...html.matchAll(/\b(?:href|src)="(\/(?:css|js|events\/zodiac)\/[\w./-]+\.(?:css|m?js))(?:\?v=[\w.-]+)?"/g)];
-    for(const [reference,path] of refs){
-      const digest=createHash('sha256').update(await readFile(new URL(path.slice(1),root))).digest('hex').slice(0,12);
-      html=html.replaceAll(reference, `${reference.split('="')[0]}="${path}?v=${digest}"`);
-    }
     assert(!/\{\{[^{}]*\}\}/.test(html), `${lang}/${route}: unresolved template token`);
-    await output(`${prefix}${routes.get(route)}index.html`, html);
+    const path = `${prefix}${routes.get(route)}index.html`;
+    await output(path, await versionAssets(html, path));
   }
+}
+
+for (const [route, prefix] of independent) {
+  if (selected && selected !== route) continue;
+  const path = `${prefix}index.html`;
+  await output(path, await versionAssets(await read(`templates/${route}.html`), path));
 }
 
 // Derive sitemap URLs from the same routes and origin as canonical links.
@@ -91,4 +95,4 @@ if (!selected) {
   ].join('\n'));
   await output('robots.txt', `User-agent: *\nDisallow:\n\nSitemap: ${origin}/sitemap.xml\n`);
 }
-console.log(`${check ? 'Checked' : 'Generated'} localized pages${selected ? `: ${selected}` : ' and crawl discovery files'}`);
+console.log(`${check ? 'Checked' : 'Generated'} ${selected || 'site pages and crawl discovery files'}`);

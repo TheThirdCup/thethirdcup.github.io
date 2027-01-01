@@ -54,6 +54,7 @@
 #coffee .cup-actions > * { padding: 11px 14px; border-radius: 5px }
 #coffee .cup-actions a { background: var(--green); color: white }
 #coffee .cup-actions button { border: 1px solid #987656; width:auto; height:auto; font:inherit; white-space:nowrap }
+#coffee .cup-actions [hidden] { display: none }
 #coffee .cup-actions > :hover { text-decoration: underline; text-underline-offset: 3px }
 @media (max-width: 780px) {
   #coffee .cup-menu { grid-template-columns: repeat(3, minmax(0, 1fr)) }

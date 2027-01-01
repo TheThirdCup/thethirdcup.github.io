@@ -1,22 +1,10 @@
 name: Check asset versions
+# Legacy branch-based Pages publishes independently of this check. Require this
+# check on main and disallow direct pushes if it needs to gate publication.
 on:
   pull_request:
-    paths:
-      - index.html
-      - robots.txt
-      - sitemap.xml
-      - 'css/**'
-      - 'js/**'
-      - scripts/version-assets.mjs
-      - scripts/build-locales.mjs
-      - scripts/zodiac.test.mjs
-      - scripts/locales.test.mjs
-      - scripts/release.test.mjs
-      - 'locales/**'
-      - 'templates/**'
-      - 'events/**'
-      - 'zh/**'
-      - .github/workflows/asset-versions.yml
+  push:
+    branches: [main]
 permissions:
   contents: read
 jobs:
@@ -26,5 +14,8 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
       - run: node scripts/build-locales.mjs --check
       - run: node --test scripts/*.test.mjs

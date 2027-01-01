@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Who’s at your table? · The Third Cup</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="terminal.css?v=type1">
+<script defer src="/js/analytics.js?v=60eb55d623d8"></script>
+</head>
+<body>
+<div id="code-rain" class="code-rain" aria-hidden="true"></div>
+<main>
+  <header class="mast" id="mast"><a id="brand-home" data-umami-event="tablemate_return_home" class="brand" href="https://thethirdcup.org/"><img id="brand-logo" src="./logo.jpg" width="44" height="44" alt=""><span lang="en">The Third Cup</span></a><span class="mast-code" aria-hidden="true">TABLEMATE<span>_</span>SYS / 02</span><div class="mast-controls"><button type="button" id="rain-toggle" data-umami-event="tablemate_toggle_rain" class="quiet" aria-controls="code-rain" hidden></button><button type="button" id="locale" data-umami-event="tablemate_switch_language" class="quiet" lang="zh-CN">简体中文</button></div></header>
+  <section id="intro" class="layout">
+    <div class="panel hero">
+      <span id="eyebrow" class="kicker">THE THIRD CUP · COMMUNITY EVENT</span>
+      <h1 id="heading">Who’s at your table?</h1>
+      <section class="arrival" aria-labelledby="arrival-title">
+        <h2 id="arrival-title" class="kicker">Through the door</h2>
+        <p id="arrival-scene">The bell rings as you step into The Third Cup. All six regulars are here tonight, some by the window, some in the corners. There’s one stool left at the bar.</p>
+        <p id="arrival-voice">The man behind the bar slides you a glass of water. “Sit here for a bit. Coffee can wait.”</p>
+        <div class="protocol-log">
+          <h3 id="arrival-ai-title" class="kicker">Half-Protocol AI // Counter terminal</h3>
+          <p id="arrival-ai">Seated at the bar. Tablemates still to be determined.</p>
+        </div>
+      </section>
+      <p id="lead">Pick what you’d actually do first and see who comes to sit across from you.</p>
+      <button type="button" id="start" data-umami-event="tablemate_start" class="primary" disabled>Take a seat</button>
+      <p id="intro-note" class="fine">9 tech scenarios per round · About three minutes · No answers uploaded</p>
+      <noscript>Enable JavaScript to take the quiz.</noscript>
+    </div>
+    <aside class="panel table cast-panel" aria-labelledby="cast-title">
+      <h2 id="cast-title" class="kicker">Tonight’s six regulars</h2>
+      <svg viewBox="0 0 340 250" class="table-art" fill="none" aria-hidden="true" focusable="false">
+        <defs><pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" stroke="#6eefa6" opacity=".18"/></pattern></defs>
+        <rect width="340" height="250" fill="url(#grid)"/>
+        <path d="M153 25h34M236 58l23 26m0 82-23 26m-49 33h-34m-49-33-23-26m0-82 23-26" stroke="#4b9c76" stroke-width="3" stroke-linecap="round"/>
+        <path d="M170 40l89 44v82l-89 44-89-44V84z" fill="#132d21" stroke="#4b9c76" stroke-width="2"/>
+        <path d="M143 92l58 8-10 69-59-8z" fill="#1c392b" stroke="#73b793" stroke-width="1.4"/><path d="M170 107l23 14v25l-23 12-23-12v-25z M170 107v51m-23-37 46 25m0-25-46 25" stroke="#83f9b7"/>
+        <circle cx="170" cy="62" r="8"/><circle cx="232" cy="98" r="8"/><circle cx="232" cy="151" r="8"/><circle cx="170" cy="186" r="8"/><circle cx="108" cy="151" r="8"/><circle cx="108" cy="98" r="8"/>
+      </svg>
+      <p id="cast-lead"><span id="cast-from">From </span><a href="https://dev.to/xulingfeng/series/40565">AI, Ego &amp; Regret</a><span id="cast-to"> to </span><a id="cast-stratagems" href="https://dev.to/xulingfeng/series/41202">AI, Ego &amp; the 36 Stratagems</a><span id="cast-end">, their stories have led them here. Tonight, all six are at The Third Cup.</span></p>
+      <dl id="cast-list" class="cast-list"></dl>
+    </aside>
+  </section>
+  <section class="panel quiz" id="quiz" hidden>
+    <div class="progress-head"><p id="progress" class="kicker" role="status"></p><progress id="bar" aria-label="Quiz progress"></progress></div>
+    <form id="form">
+      <fieldset><legend id="question" tabindex="-1"></legend>
+        <p id="first-question-note" class="fine" hidden></p>
+        <details id="plain-details" class="plain-details" hidden><summary id="plain-title">In plain English</summary><p id="plain-text"></p></details>
+        <div id="options"></div>
+      </fieldset>
+      <div class="quiz-dock" id="quiz-dock"><div class="actions"><button type="button" id="back" data-umami-event="tablemate_back" class="quiet"></button><button type="submit" id="next" class="primary"></button></div><p id="quiz-foot" class="fine">The Third Cup · A place card that feels a little like you.</p></div>
+    </form>
+  </section>
+  <section id="result" hidden>
+    <div class="result-layout">
+      <div class="result-column">
+        <div class="panel result-note"><p id="result-kicker" class="kicker"></p><h2 id="result-title" tabindex="-1"></h2><button type="button" id="skip-typing" data-umami-event="tablemate_skip_typing" class="quiet" hidden></button><p id="close" class="fine" hidden></p><div class="coffee-order"><h3 id="coffee-title" class="kicker"></h3><p id="coffee-line"></p><ul id="coffee-menu" hidden></ul></div><div id="voices"></div><div class="actions result-actions"><button type="button" id="save" data-umami-event="tablemate_download_click" class="primary"></button><button type="button" id="retry" data-umami-event="tablemate_restart" class="quiet"></button></div><p id="status" class="fine" role="status"></p><p class="fine support-note"><span id="support-lead">If you’d like, you can </span><a id="support-link" data-umami-event="tablemate_support_open" href="https://ko-fi.com/xulingfeng" target="_blank" rel="noopener noreferrer">buy the man behind the bar a coffee</a><span id="support-end">—or just drop by again.</span></p></div>
+        <section class="panel regular-notes" aria-labelledby="others-title"><h3 id="others-title"></h3><div id="others" class="others"></div></section>
+      </div>
+      <div class="panel profile"><div class="protocol-log protocol-review"><h3 id="review-title" class="kicker"></h3><p id="review-output" class="typing-output"><span id="review-line" class="typing-source"></span><span id="review-ink" class="typing-ink" aria-hidden="true"></span></p></div><h3 id="chart-title"></h3><div class="chart-frame"><svg id="chart" viewBox="0 0 350 320" aria-hidden="true"></svg><p id="chart-detail" class="chart-detail"></p></div><ul id="ranks" class="ranks"></ul><p id="score-note" class="fine"></p></div>
+    </div>
+  </section>
+  <footer id="foot">The Third Cup · A place card that feels a little like you.</footer>
+</main>
+<script type="module" src="./app.js?v=launch-type1"></script>
+</body>
+</html>

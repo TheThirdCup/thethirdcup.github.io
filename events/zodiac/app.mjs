@@ -1,10 +1,15 @@
 import {daysInMonth, zodiacFor} from './zodiac.mjs';
-import {makeCard} from './card.mjs?v=lazy-png-1';
+import {makeCard} from './card.mjs?v=image-timeout-1';
 import {drawWishes, wishThemes} from './wishes.mjs?v=wishes-2';
 
 const $ = id => document.getElementById(id);
 const form = $('finder');
 const dialog = $('result');
+const loading = $('reveal-loading');
+const content = $('reveal-content');
+const actions = $('reveal-actions');
+// Keep the loading panel from pushing the ready wishes out of the dialog viewport.
+content.after(loading);
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const fields = ['year', 'month', 'day'].map($);
 const t = (key, params) => TTC_I18N.t(`zodiac.ui.${key}`, params);
@@ -42,19 +47,28 @@ form.hidden = false;
 const calendar = $('calendar');
 const calendarOption = $('calendar-option');
 calendarOption.hidden = calendar.type !== 'date';
+function readBirthday() {
+  const parts = fields.map(field => field.value.trim().replace(/[０-９]/g, digit => String(digit.charCodeAt(0) - 0xff10)));
+  const [yearText, monthText, dayText] = parts;
+  const [year, month, day] = parts.map(Number);
+  if (!/^\d{4}$/.test(yearText) || year < 1901 || year > 2027) return {error:['year', fields[0]]};
+  if (!/^\d{1,2}$/.test(monthText) || month < 1 || month > 12) return {error:['month', fields[1]]};
+  const result = zodiacFor(year, month, day);
+  if (!/^\d{1,2}$/.test(dayText) || !result) return {error:['day', fields[2], {max:daysInMonth(year, month)}]};
+  return {year, month, result, iso:`${yearText}-${monthText.padStart(2, '0')}-${dayText.padStart(2, '0')}`};
+}
 function syncCalendar() {
-  const [year, month, day] = fields.map(field => field.value.trim());
-  calendar.value = /^\d{4}$/.test(year) && /^\d{1,2}$/.test(month) && /^\d{1,2}$/.test(day) && zodiacFor(+year, +month, +day)
-    ? `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}` : '';
+  calendar.value = readBirthday().iso ?? '';
 }
 fields.forEach(field => field.addEventListener('input', syncCalendar));
 calendarOption.addEventListener('toggle', () => { if (calendarOption.open) syncCalendar(); });
-calendar.addEventListener('change', () => {
-  if (!calendar.value || !calendar.validity.valid) return;
-  const values = calendar.value.split('-');
-  fields.forEach((field, i) => { field.value = values[i]; });
+function syncFields() {
+  const values = calendar.value && calendar.validity.valid ? calendar.value.split('-') : [];
+  fields.forEach((field, i) => { field.value = values[i] ?? ''; });
   clearError();
-});
+}
+calendar.addEventListener('input', syncFields);
+calendar.addEventListener('change', syncFields);
 
 $('close-result').addEventListener('click', () => dialog.close());
 dialog.addEventListener('click', event => {
@@ -114,12 +128,9 @@ form.addEventListener('submit', async event => {
   event.preventDefault();
   track('zodiac_find_submit');
   clearError();
-  const [yearText, monthText, dayText] = fields.map(field => field.value.trim());
-  const [year, month, day] = [yearText, monthText, dayText].map(Number);
-  if (!/^\d{4}$/.test(yearText) || year < 1901 || year > 2027) return error('year', fields[0]);
-  if (!/^\d{1,2}$/.test(monthText) || month < 1 || month > 12) return error('month', fields[1]);
-  const result = zodiacFor(year, month, day);
-  if (!/^\d{1,2}$/.test(dayText) || !result) return error('day', fields[2], {max:daysInMonth(year, month)});
+  const birthday = readBirthday();
+  if (birthday.error) return error(...birthday.error);
+  const {year, month, result} = birthday;
   const {newYear, previousYear} = result;
   const animal = drawWishes(result.animal, lastDraw.get(result.animal.key));
   const nickname = $('nickname').value.replace(/[\p{Cc}\u202a-\u202e\u2066-\u2069]/gu, '').trim().replace(/\s+/gu, ' ');
@@ -132,8 +143,8 @@ form.addEventListener('submit', async event => {
   $('manual-wish').hidden = true;
   setStatus(null);
   $('celebration').replaceChildren();
-  $('reveal-loading').hidden = false;
-  $('reveal-content').hidden = $('reveal-actions').hidden = true;
+  loading.hidden = false;
+  content.hidden = actions.hidden = false;
   $('postcard').hidden = true;
   dialog.classList.toggle('special-reveal', special);
   presentation = {animal, year, month, newYear, previousYear, special};
@@ -157,14 +168,12 @@ form.addEventListener('submit', async event => {
   wishText = [mainWish, ...animal.wishes.map((wish, i) => `${wishThemes[i].join(' · ')}\n${wish}\n${animal.wishesCn[i]}`)].join('\n\n');
   $('card-wish-en').textContent = animal.wish;
   $('card-wish-cn').textContent = animal.cn;
+  lastDraw.set(animal.key, animal);
   renderLocale();
   if (!dialog.open) dialog.showModal();
   $('reveal-scroll').scrollTop = 0;
   try {
-    const [{canvas, getPng}] = await Promise.all([
-      makeCard(animal, nickname),
-      reduceMotion.matches ? undefined : new Promise(resolve => setTimeout(resolve, 440)),
-    ]);
+    const {canvas, getPng} = await makeCard(animal, nickname);
     if (serial !== latest || !dialog.open) return;
     preview.width = canvas.width;
     preview.height = canvas.height;
@@ -172,23 +181,14 @@ form.addEventListener('submit', async event => {
     current = {getPng, key: animal.key};
     $('postcard').hidden = false;
     $('download').disabled = $('copy-image').disabled = false;
-    setStatus('ready');
+    if (!statusKey) setStatus('ready');
+    track('zodiac_card_generated');
+    celebrate(special);
   } catch (exception) {
     if (serial === latest && dialog.open) setStatus('failed');
     console.error(exception);
   } finally {
-    if (serial === latest && dialog.open) {
-      const status = statusKey;
-      $('status').textContent = '';
-      $('reveal-loading').hidden = true;
-      $('reveal-content').hidden = $('reveal-actions').hidden = false;
-      lastDraw.set(animal.key, animal);
-      if (current) {
-        track('zodiac_card_generated');
-        celebrate(special);
-      }
-      requestAnimationFrame(() => { if (serial === latest && dialog.open && !$('status').textContent) setStatus(status); });
-    }
+    if (serial === latest && dialog.open) loading.hidden = true;
   }
 });
 

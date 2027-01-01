@@ -2,7 +2,7 @@ import { roles } from './data.js?v=copy1';
 import { rounds } from './questions.js?v=copy1';
 import { followupFor, specificFollowup } from './followups.js?v=copy1';
 export function cardShort(role){return role.short;}
-const questions = rounds[0];
+const questions = rounds[0].map((question,i)=>({...question,key:`${i}:0`}));
 function shuffle(items, rng) {
   const copy = [...items];
   for (let i=copy.length-1;i>0;i--) {

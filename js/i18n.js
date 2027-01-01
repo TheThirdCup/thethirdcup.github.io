@@ -6,6 +6,7 @@
     (match, name) => Object.hasOwn(params, name) ? String(params[name]) : match);
   const html = (key, params) => t(key,params).replace(/[&<>"']/g, x => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
   globalThis.TTC_I18N = Object.freeze({get lang(){return locale.lang;}, t, html});
+  let request = 0;
   document.addEventListener('click', event => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const link = event.target.closest('.ttc-language a[hreflang]');
@@ -19,25 +20,25 @@
     }
     if (target.pathname === location.pathname) return;
     event.preventDefault();
-    switchZodiac(target,link.hreflang,link.closest('.ttc-language')).catch(() => {
+    const current = ++request;
+    switchZodiac(target,link.hreflang,link.closest('.ttc-language'),current).catch(() => {
+      if (current !== request) return;
       // A broken or unavailable translation must not discard the visitor's input.
       for (const note of document.querySelectorAll('[data-i18n-switch-status]')) note.textContent = t('common.switchFailed');
       link.href = target.href;
     });
   });
 
-  let request = 0;
   const pages = new Map();
-  async function switchZodiac(target, language, activeControl) {
-    const current = ++request;
+  async function switchZodiac(target, language, activeControl, current) {
     let translated = pages.get(target.pathname);
     if (!translated) {
       const response = await fetch(target.pathname, {credentials:'same-origin', signal:AbortSignal.timeout(5000)});
       if (!response.ok) throw Error('Translation unavailable');
       translated = new DOMParser().parseFromString(await response.text(), 'text/html');
     }
-    const next = readBundle(translated);
     if (current !== request) return;
+    const next = readBundle(translated);
     const translatedControl = translated.querySelector('.ttc-language');
     if (!translated.querySelector('#finder') || !translatedControl || next.lang !== language || !next.messages) throw Error('Wrong translation page');
     const changes = [...document.querySelectorAll('[data-i18n],[data-i18n-attr]')].map(node => {

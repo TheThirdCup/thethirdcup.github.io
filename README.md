@@ -28,7 +28,7 @@ A small static website with English and Simplified Chinese home and community ev
 └── README.md
 ```
 
-Edit the templates and language dictionaries, not the generated HTML. Run `node scripts/build-locales.mjs` to regenerate all six pages and their asset version references. CI checks generated files, message keys, placeholder parity and the zodiac tests. For a new language, add its dictionary and its URL prefix in `scripts/build-locales.mjs`; keep shared feature logic in the same scripts. The English URLs remain unchanged. The Chinese equivalents are `/zh/`, `/zh/events/`, and `/zh/events/zodiac/`.
+Edit the templates and language dictionaries, not the generated HTML. Run `node scripts/build-locales.mjs` to regenerate the six localized pages, the bilingual Tablemate page and their asset versions. Native import maps version the event modules and their local imports on supported browsers; browsers without import maps still load the source URLs. CI checks generated files and runs the full test suite on pull requests and pushes to `main`. The localized routes are `/zh/`, `/zh/events/` and `/zh/events/zodiac/`; `/events/tablemate/?lang=zh` opens Tablemate in Chinese.
 
 ## Local preview
 
@@ -46,15 +46,18 @@ The Lunar New Year activity is at `/events/zodiac/` and `/zh/events/zodiac/`. It
 
 Deployment uses GitHub Pages with the built-in **GitHub Actions** workflow and the custom domain `thethirdcup.org`.
 
-1. Push changes to the `main` branch.
+1. Run `node scripts/build-locales.mjs --check` and `node --test scripts/*.test.mjs` before merging or pushing changes to `main`.
 2. GitHub Pages builds and publishes the site automatically from the root of `main`.
 3. The site is served at https://thethirdcup.org/.
+
+The check workflow and branch-based Pages deployment run independently. To block an unchecked change before publication, the repository owner must require the check on a protected `main` branch or move Pages to a workflow that deploys only after verification.
 
 ## Notes
 
 - The site is intentionally dependency-free and easy to maintain.
-- Publish an article to the [DEV organization](https://dev.to/thethirdcup) to add it to the live index; no website edit is needed. The browser fetches the public organization API on load and refreshes about every five minutes while visible. It keeps the last complete result (or the bundled snapshot if the first request fails). The page indicates which source it is showing.
-- Edit `js/stories.js` only for intentional picks, excerpts and local artwork. Update `js/catalog.js` only when refreshing the offline snapshot; it is not a publishing step for individual articles.
+- Publish an article to the [DEV organization](https://dev.to/thethirdcup) to add it to the live index; no website edit is needed. The browser fetches the public organization API on load and refreshes about every five minutes while visible. Failed or unstable responses leave the previous catalogue intact. The browser rechecks the first page of multi-page results to detect visible changes; DEV does not provide a snapshot token. The source notice distinguishes unavailable data from incomplete rendering.
+- Edit `js/stories.js` for intentional picks, excerpts and fallback artwork. Use an explicit `excerptKey` for translated excerpts. Live titles, links and available covers come from DEV. Update `js/catalog.js` only to refresh the offline snapshot.
+- See [analytics event definitions](docs/analytics.md) before interpreting entry clicks, form attempts or download requests as completed actions.
 - [Story Seeds](https://github.com/orgs/TheThirdCup/discussions/categories/story-seeds) is live on GitHub Discussions. Public sharing is not blanket permission to adapt, quote or publish someone's story.
 
 ## License

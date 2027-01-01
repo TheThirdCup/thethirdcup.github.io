@@ -10,16 +10,23 @@ const serif = 'Georgia, "Noto Serif CJK SC", "Songti SC", "Noto Sans CJK SC", se
 const sans = 'system-ui, "Noto Sans CJK SC", "PingFang SC", sans-serif';
 const decodedImages = new Map();
 
-function loadImage(src) {
-  if (!decodedImages.has(src)) {
-    const image = new Image();
-    image.src = src;
-    decodedImages.set(src, image.decode().then(() => image).catch(error => {
-      decodedImages.delete(src);
-      throw error;
-    }));
+async function loadImage(src) {
+  if (decodedImages.has(src)) return decodedImages.get(src);
+  const image = new Image();
+  image.src = src;
+  let timer;
+  try {
+    await Promise.race([image.decode(), new Promise((_, reject) => {
+      timer = setTimeout(() => {
+        reject(new Error('Image decode timed out'));
+        image.removeAttribute('src');
+      }, 5000);
+    })]);
+    decodedImages.set(src, image);
+    return image;
+  } finally {
+    clearTimeout(timer);
   }
-  return decodedImages.get(src);
 }
 
 function center(ctx, value, y, size, limit, family = serif, color = ink) {

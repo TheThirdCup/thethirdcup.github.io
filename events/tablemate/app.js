@@ -54,7 +54,7 @@ function coffeeOrder(leaders,language){
   const drink=leaders[0].coffee[language];
   return {line:language?`Tonight’s perfect for ${/^[aeiou]/i.test(drink)?'an':'a'} ${drink}.`:`今晚非常适合喝一杯${drink}。`,menu:[]};
 }
-let lang=1;
+let lang=new URLSearchParams(location.search).get('lang')==='zh'?0:1;
 let rainPaused=false;
 function renderRainToggle(){
   $('rain-toggle').textContent=t(rainPaused?'rain-play':'rain-pause');
@@ -69,18 +69,22 @@ rain.replaceChildren(...rainStreams(57).map(({x,speed,phase,opacity,text})=>{
 }));
 $('rain-toggle').hidden=false;
 $('rain-toggle').addEventListener('click',()=>{rainPaused=!rainPaused;renderRainToggle();});
-let step=0, answers=[], view='intro', result;
+let step=0, answers=[], view='intro', result, deck, selectedRoleId;
+let roundId=0, pendingExport, exportStatus;
 const dealKey='ttc-tablemate-deal-it-v2';
 let previous=[];
 try{const saved=JSON.parse(sessionStorage.getItem(dealKey));if(Array.isArray(saved))previous=saved;}catch{}
 function nextDeal(){
   const {deck,history}=deal(previous);
   previous=history;
-  // Only variant IDs are retained here for refresh; never answers or results.
+  // Remember variant IDs for started rounds, never answers or results.
   try{sessionStorage.setItem(dealKey,JSON.stringify(history));}catch{}
   return deck;
 }
-let deck=nextDeal();
+function renderExportStatus(){
+  $('save').setAttribute('aria-disabled',String(Boolean(pendingExport)));
+  $('status').textContent=exportStatus?t(exportStatus):'';
+}
 if(typeof ResizeObserver==='function'){
   for(const id of ['quiz-dock','mast']){
     const bar=$(id);
@@ -97,6 +101,7 @@ function render(focus=false){
   document.title=t('heading')+' · The Third Cup';
   $('locale').textContent=lang?'简体中文':'English'; $('locale').lang=lang?'zh-CN':'en';
   renderRainToggle();
+  renderExportStatus();
   for(const id of ['eyebrow','heading','lead','arrival-title','arrival-scene','arrival-voice','arrival-ai-title','arrival-ai','cast-title','cast-from','cast-to','cast-stratagems','cast-end','start','intro-note','foot','result-kicker','review-title','chart-title','score-note','others-title','save','retry','support-lead','support-link','support-end']) $(id).textContent=t(id);
   $('quiz-foot').textContent=t('foot');
   if(view==='intro')$('cast-list').replaceChildren(...roles.map(({id,name})=>{
@@ -166,20 +171,26 @@ function chart(data){
   parts.push(...axes.map(({hit})=>hit));
   $('chart').replaceChildren(...parts);
   const buttons=new Map();
-  let hovered,focused,selected;
+  let hovered,focused,preferHover=false;
   const refresh=()=>{
-    const active=hovered??focused??selected;
+    const active=(preferHover?hovered:null)??focused??roles.find(role=>role.id===selectedRoleId);
     for(const {role,axis,marker} of axes){
       const on=role===active, button=buttons.get(role);
       axis.classList.toggle('is-active',on);marker.classList.toggle('is-active',on);
-      button.classList.toggle('is-active',on);button.setAttribute('aria-pressed',String(role===selected));
+      button.classList.toggle('is-active',on);button.setAttribute('aria-pressed',String(role.id===selectedRoleId));
     }
     $('chart-detail').textContent=active?`${active.name} · ${lang?`${data.counts[active.id]} / 6 picks`:`${data.counts[active.id]} / 6 次`}`:t('chart-hint');
   };
   function wire(target,role){
-    target.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch'){hovered=role;refresh();}});
+    const preview=e=>{if(e.pointerType!=='touch'&&(!preferHover||hovered!==role)){hovered=role;preferHover=true;refresh();}};
+    target.addEventListener('pointerenter',preview);
+    target.addEventListener('pointermove',preview);
     target.addEventListener('pointerleave',()=>{if(hovered===role){hovered=null;refresh();}});
-    target.addEventListener('click',()=>{selected=selected===role?null:role;refresh();});
+    target.addEventListener('click',e=>{
+      if(e.detail===0||hovered!==role)preferHover=false;
+      if(e.detail!==0&&focused!==role)focused=null;
+      selectedRoleId=selectedRoleId===role.id?null:role.id;refresh();
+    });
   }
   for(const {role,hit} of axes)wire(hit,role);
   $('ranks').replaceChildren(...data.ranking.map(role=>{
@@ -188,7 +199,8 @@ function chart(data){
     button.type='button';
     button.append(make('span',role.name+' · '+role.axis[lang]),make('strong',lang?`${n} ${n===1?'pick':'picks'}`:`${n} 次`));
     buttons.set(role,button);wire(button,role);
-    button.addEventListener('focus',()=>{focused=role;refresh();});
+    button.addEventListener('focus',()=>{focused=role;preferHover=false;refresh();});
+    button.addEventListener('keydown',()=>{focused=role;preferHover=false;refresh();});
     button.addEventListener('blur',()=>{focused=null;refresh();});
     li.append(button);return li;
   }));
@@ -215,7 +227,7 @@ function typeResult(stages){
   button.textContent=t('skip-typing');button.hidden=false;
   finishTyping=()=>{
     cancelAnimationFrame(frame);
-    if(document.activeElement===button)$('review-title').focus();
+    if(document.activeElement===button)$('result-title').focus();
     button.hidden=true;
     for(const {box,ink} of stages){
       box.classList.toggle('is-typing',false);
@@ -275,22 +287,33 @@ function renderResult(focus){
   chart(result);
   if(focus){$('result-title').focus();typeResult(stages);}
 }
-$('locale').addEventListener('click',()=>{lang=1-lang;$('status').textContent='';render();});
-$('start').addEventListener('click',()=>{view='quiz';render(true);});
+$('locale').addEventListener('click',()=>{lang=1-lang;render();});
+function beginRound(){
+  finishTyping();
+  roundId++;pendingExport=null;exportStatus=null;
+  deck=nextDeal();step=0;answers=[];result=null;selectedRoleId=null;
+  view='quiz';render(true);
+}
+$('start').addEventListener('click',()=>{if(view==='intro')beginRound();});
 $('back').addEventListener('click',()=>{if(step){step--;renderQuestion(true);}});
 $('form').addEventListener('submit',e=>{
-  e.preventDefault(); if(!Number.isInteger(answers[step]))return;
+  e.preventDefault(); if(view!=='quiz'||!Number.isInteger(answers[step]))return;
   if(step<deck.length-1){step++;renderQuestion(true);return;}
   result=score(answers,deck);view='result';render(true);
   try{globalThis.umami?.track('tablemate_complete')?.catch?.(()=>{});}catch{}
 });
-$('retry').addEventListener('click',()=>{finishTyping();deck=nextDeal();step=0;answers=[];result=null;$('status').textContent='';view='quiz';render(true);});
+$('retry').addEventListener('click',()=>{if(view==='result')beginRound();});
 $('save').addEventListener('click',async()=>{
-  if(!result)return;
+  if(!result||pendingExport)return;
+  // A request keeps its card language; starting over cancels the previous round's export.
+  const request=pendingExport={round:roundId};
+  const isCurrent=()=>pendingExport===request&&request.round===roundId;
+  exportStatus=null;renderExportStatus();
   const cardResult=result, langNow=lang;
   try{
     const logo=$('brand-logo');
     if(!logo.complete || !logo.naturalWidth)await logo.decode();
+    if(!isCurrent())return;
     const c=make('canvas');c.width=1080;
     const g=c.getContext('2d'), left=76, bodyWidth=928;
     // Keep Latin punctuation in the same font run, even on CJK systems.
@@ -386,7 +409,14 @@ $('save').addEventListener('click',async()=>{
       label(words.basis[langNow],left+28,top+42,28,bodyWidth-56,'#77ffb7');
       anchorRows.forEach((row,i)=>label(row,left+28,top+90+i*50,36,bodyWidth-56));
     }
-    c.toBlob(blob=>{if(!blob){$('status').textContent=t('failed');return;} const a=make('a');a.href=URL.createObjectURL(blob);a.download='the-third-cup-tablemate.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);$('status').textContent=t('download');},'image/png');
-  }catch{$('status').textContent=t('failed');}
+    const blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'));
+    if(!isCurrent())return;
+    if(blob){
+      const a=make('a'), url=URL.createObjectURL(blob);
+      setTimeout(()=>URL.revokeObjectURL(url),5000);
+      a.href=url;a.download='the-third-cup-tablemate.png';a.click();exportStatus='download';
+    }else exportStatus='failed';
+  }catch{if(isCurrent())exportStatus='failed';}
+  finally{if(isCurrent()){pendingExport=null;renderExportStatus();}}
 });
 $('start').disabled=false;render();
