@@ -39,6 +39,23 @@ test('both homepages link the fiction series while preserving reference and book
   }
 });
 
+test('yearbook links use existing event cards, localized destinations and distinct click events',()=>{
+  for (const prefix of ['', 'zh/']) {
+    const base='https://levelksk.github.io/dev-2026-yearbook/';
+    const lang=prefix?'?lang=zh':'';
+    for(const route of ['', 'events/']) {
+      const html=read(`${prefix}${route}index.html`);
+      const links=[...html.matchAll(/<a [^>]*href="([^"]+)" data-umami-event="(yearbook_[^"]+)"/g)];
+      const expected=route?['list_open','list_open','list_postcard']:['home_hero_open','home_featured_open','home_featured_postcard','home_featured_list'];
+      assert.deepEqual(links.map(m=>m[2]),expected.map(k=>'yearbook_'+k));
+      for(const [,url,event] of links)assert.equal(url,event.endsWith('_list')?`/${prefix}events/`:base+(event.endsWith('_postcard')?'postcard.html':'')+lang);
+      assert.equal((html.match(/src="\/js\/analytics.js/g)||[]).length,1);
+      assert.equal((html.match(route?/class="panel event"/g:/class="hero-event"/g)||[]).length,3);
+      assert(html.indexOf('yearbook-mark.svg')<html.indexOf('seat-mark.svg'));
+    }
+  }
+});
+
 test('crawl discovery lists all localized canonicals and nothing else',()=>{
   const sitemap=read('sitemap.xml');
   const expected=routes.flatMap(route=>['','zh/'].map(prefix=>`${url}/${prefix}${route}`));
